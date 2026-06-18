@@ -1346,9 +1346,9 @@ Respond with ONLY valid JSON, no markdown, no explanation:
       },
       body: JSON.stringify({
         model: "claude-sonnet-4-6",
-        max_tokens: 4000,
-        messages: [{ role: "user", content: `Generate the ${count} questions for world: ${world.nameEn}` }],
-        system: systemPrompt
+        max_tokens: 8000,
+        system: systemPrompt,
+        messages: [{ role: "user", content: `Generate the ${count} questions for world: ${world.nameEn}` }]
       })
     });
 
@@ -1357,7 +1357,9 @@ Respond with ONLY valid JSON, no markdown, no explanation:
         log(`✗ Invalid API key (401). Please check your key and try again.`);
         log(`  → Go back to admin panel and click "Change key"`);
       } else {
+        const errText = await resp.text();
         log(`✗ API error: ${resp.status} ${resp.statusText}`);
+        log(`  Details: ${errText.substring(0, 200)}`);
       }
       return;
     }
