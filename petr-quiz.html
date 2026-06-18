@@ -1076,13 +1076,16 @@ function showAdmin(){
 function buildHomeGrid() {
   const grid = document.getElementById('worlds-grid');
   grid.innerHTML = WORLDS.map(w => `
-    <div class="world-card" onclick="startWorld('${w.id}')" style="border-top: 3px solid ${w.color}">
+    <div class="world-card" data-worldid="${w.id}" style="border-top: 3px solid ${w.color}">
       <span class="wc-emoji">${w.emoji}</span>
       <div class="wc-name-en">${w.nameEn}</div>
       <div class="wc-name-ru">${w.nameRu}</div>
       <div class="wc-count">${w.questions.length} questions</div>
     </div>
   `).join('');
+  grid.querySelectorAll('.world-card').forEach(card => {
+    card.addEventListener('click', () => startWorld(card.dataset.worldid));
+  });
 }
 
 // ── QUIZ ─────────────────────────────────────────────
@@ -1204,18 +1207,25 @@ function buildAdminPanel() {
   const hasKey = !!apiKey;
   const disabledAttr = hasKey ? '' : 'disabled title="Add your API key above first"';
   list.innerHTML = WORLDS.map(w => `
-    <div class="admin-world-card">
+    <div class="admin-world-card" data-worldid="${w.id}">
       <div class="admin-world-header">
         <span class="aw-emoji">${w.emoji}</span>
         <span class="aw-name">${w.nameRu} · ${w.nameEn}</span>
         <span class="aw-count">${w.questions.length} questions</span>
       </div>
       <div class="admin-btns">
-        <button class="admin-btn" ${disabledAttr} onclick="startUpdateFlow('${w.id}')">🤖 AI: refresh questions</button>
-        <button class="admin-btn" ${disabledAttr} onclick="startAddQuestionsFlow('${w.id}')">➕ AI: add 5 more questions</button>
+        <button class="admin-btn refresh-btn" ${disabledAttr}>🤖 AI: refresh questions</button>
+        <button class="admin-btn add-btn" ${disabledAttr}>➕ AI: add 5 more questions</button>
       </div>
     </div>
   `).join('');
+  list.querySelectorAll('.admin-world-card').forEach(card => {
+    const wid = card.dataset.worldid;
+    const refreshBtn = card.querySelector('.refresh-btn');
+    const addBtn = card.querySelector('.add-btn');
+    if (refreshBtn) refreshBtn.addEventListener('click', () => startUpdateFlow(wid));
+    if (addBtn) addBtn.addEventListener('click', () => startAddQuestionsFlow(wid));
+  });
 }
 
 // ── AI UPDATE FLOW ────────────────────────────────────
