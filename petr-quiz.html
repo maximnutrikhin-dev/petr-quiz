@@ -210,7 +210,146 @@
      ► To update questions: use the Admin panel (⚙️ button on home screen).
      ► The engine below never needs to change for content updates.
 ══════════════════════════════════════════════════ -->
+
+
+<!-- ══════════════════════════════════════════════════
+     SECTION 2: HTML SCREENS
+══════════════════════════════════════════════════ -->
+
+<!-- HOME -->
+<div id="screen-home">
+  <div style="text-align:center; padding: 28px 0 8px;">
+    <div style="font-size:3rem; margin-bottom:8px;">⚽</div>
+    <h1 class="home-title">Petr's World Cup Quiz</h1>
+    <p class="home-sub">Викторина о Чемпионате мира • World Cup Quiz</p>
+  </div>
+  <div class="worlds-grid" id="worlds-grid"></div>
+  <button class="home-admin-btn" id="btn-show-admin">⚙️ Admin — update questions</button>
+</div>
+
+<!-- QUIZ -->
+<div id="screen-quiz">
+  <div class="quiz-topbar">
+    <button class="quiz-back" id="btn-quiz-back">← Home</button>
+    <div class="quiz-progress-wrap">
+      <div class="quiz-progress-bar">
+        <div class="quiz-progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+      <div class="quiz-progress-label" id="progress-label"></div>
+    </div>
+    <div class="quiz-score-badge">⭐ <span id="score-display">0</span></div>
+  </div>
+  <div class="question-card" id="question-card"></div>
+  <div class="feedback-bar" id="feedback-bar"></div>
+  <div class="answers-grid" id="answers-grid"></div>
+  <button class="next-btn" id="next-btn">Next →</button>
+</div>
+
+<!-- RESULTS -->
+<div id="screen-results">
+  <div class="result-trophy" id="result-trophy">🏆</div>
+  <h2 class="result-title" id="result-title">Well done!</h2>
+  <p class="result-sub" id="result-sub"></p>
+  <div class="result-score-big" id="result-score-big"></div>
+  <p class="result-score-label">correct answers / правильных ответов</p>
+  <div class="result-btns" style="margin-top:24px;">
+    <button class="result-btn primary" id="btn-replay">▶ Play again</button>
+    <button class="result-btn secondary" id="btn-results-home">🏠 Choose world</button>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="screen-admin" style="display:none;">
+  <div class="admin-header">
+    <button class="admin-back" id="btn-admin-back">← Back</button>
+    <h2>⚙️ Content admin</h2>
+  </div>
+
+  <!-- Key entry banner (shown when no key set) -->
+  <div id="key-banner" style="display:none; background:#1a1000; border:1.5px solid #6b4c00; border-radius:12px; padding:16px; margin-bottom:16px; flex-direction:column; gap:10px;">
+    <div style="font-size:0.9rem; font-weight:700; color:#ffcc44;">🔑 API key required to use AI features</div>
+    <div style="font-size:0.78rem; color:#aa8833; line-height:1.5;">
+      Get your key at <strong>console.anthropic.com</strong> → API Keys → Create key.<br>
+      It stays in this browser tab only — never saved to any file.
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <input id="key-input" type="password" placeholder="sk-ant-…" autocomplete="off"
+        style="flex:1; background:#0a0e1a; border:1px solid #6b4c00; border-radius:8px; padding:10px 12px; color:#fff; font-size:0.85rem; font-family:monospace; outline:none;"
+        id="key-input">
+      <button id="btn-save-key" style="padding:10px 18px; background:#6b4c00; border:none; border-radius:8px; color:#ffcc44; font-weight:700; cursor:pointer; white-space:nowrap;">Save key</button>
+    </div>
+  </div>
+
+  <!-- Key status bar (shown when key is set) -->
+  <div id="key-status" style="display:none; background:#0d1a0d; border:1px solid #1a4a1a; border-radius:10px; padding:10px 14px; margin-bottom:16px; align-items:center; gap:10px;">
+    <span style="color:#5de898; font-size:0.85rem;">🔑 API key active (session only)</span>
+    <button id="btn-clear-key" style="margin-left:auto; background:none; border:1px solid #1e2e48; color:#4a6a8a; padding:4px 12px; border-radius:6px; cursor:pointer; font-size:0.75rem;">Change key</button>
+  </div>
+
+  <div id="admin-worlds-list"></div>
+  <button class="admin-add-world" id="btn-add-world">＋ Add new world</button>
+</div>
+
+<!-- MODAL: update questions -->
+<div class="modal-overlay" id="modal-update">
+  <div class="modal-box">
+    <div class="modal-title" id="mu-title">Updating questions…</div>
+    <div class="modal-sub" id="mu-sub"></div>
+    <div class="modal-log" id="mu-log"></div>
+    <div id="mu-preview"></div>
+    <div class="modal-btns">
+      <button class="modal-btn cancel" id="mu-cancel">Cancel</button>
+      <button class="modal-btn confirm" id="mu-confirm" style="display:none">✓ Apply update</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: new world -->
+<div class="modal-overlay" id="modal-newworld">
+  <div class="modal-box">
+    <div class="modal-title">Add new world</div>
+    <div class="modal-sub">Fill in the details. Claude will generate the questions automatically.</div>
+    <div class="nw-row">
+      <div class="nw-field">
+        <label class="nw-label">Emoji icon</label>
+        <input class="nw-input" id="nw-emoji" value="🎯" style="width:80px;">
+      </div>
+      <div class="nw-field">
+        <label class="nw-label">World ID (no spaces)</label>
+        <input class="nw-input" id="nw-id" placeholder="e.g. tactics">
+      </div>
+    </div>
+    <div class="nw-row">
+      <div class="nw-field">
+        <label class="nw-label">Name in English</label>
+        <input class="nw-input" id="nw-name-en" placeholder="e.g. Tactics & Rules">
+      </div>
+      <div class="nw-field">
+        <label class="nw-label">Name in Russian</label>
+        <input class="nw-input" id="nw-name-ru" placeholder="e.g. Тактика и правила">
+      </div>
+    </div>
+    <div class="nw-field">
+      <label class="nw-label">Topic description (for AI — be specific)</label>
+      <input class="nw-input" id="nw-topic" placeholder="e.g. Football tactics, formations (4-4-2, 4-3-3), offside rule, fouls, cards">
+    </div>
+    <div class="nw-field">
+      <label class="nw-label">Number of questions</label>
+      <input class="nw-input" id="nw-count" type="number" value="15" min="5" max="30" style="width:100px;">
+    </div>
+    <div class="modal-btns">
+      <button class="modal-btn cancel" id="btn-nw-cancel">Cancel</button>
+      <button class="modal-btn confirm" id="btn-nw-confirm">Generate questions →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SECTION 3: GAME ENGINE
+     ► This section never changes during content updates.
+══════════════════════════════════════════════════ -->
 <script>
+
 const WORLDS = [
   {
     id: "clubs",
@@ -909,145 +1048,8 @@ const WORLDS = [
     ]
   }
 ];
-</script>
 
-<!-- ══════════════════════════════════════════════════
-     SECTION 2: HTML SCREENS
-══════════════════════════════════════════════════ -->
 
-<!-- HOME -->
-<div id="screen-home">
-  <div style="text-align:center; padding: 28px 0 8px;">
-    <div style="font-size:3rem; margin-bottom:8px;">⚽</div>
-    <h1 class="home-title">Petr's World Cup Quiz</h1>
-    <p class="home-sub">Викторина о Чемпионате мира • World Cup Quiz</p>
-  </div>
-  <div class="worlds-grid" id="worlds-grid"></div>
-  <button class="home-admin-btn" onclick="showAdmin()">⚙️ Admin — update questions</button>
-</div>
-
-<!-- QUIZ -->
-<div id="screen-quiz">
-  <div class="quiz-topbar">
-    <button class="quiz-back" onclick="goHome()">← Home</button>
-    <div class="quiz-progress-wrap">
-      <div class="quiz-progress-bar">
-        <div class="quiz-progress-fill" id="progress-fill" style="width:0%"></div>
-      </div>
-      <div class="quiz-progress-label" id="progress-label"></div>
-    </div>
-    <div class="quiz-score-badge">⭐ <span id="score-display">0</span></div>
-  </div>
-  <div class="question-card" id="question-card"></div>
-  <div class="feedback-bar" id="feedback-bar"></div>
-  <div class="answers-grid" id="answers-grid"></div>
-  <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next →</button>
-</div>
-
-<!-- RESULTS -->
-<div id="screen-results">
-  <div class="result-trophy" id="result-trophy">🏆</div>
-  <h2 class="result-title" id="result-title">Well done!</h2>
-  <p class="result-sub" id="result-sub"></p>
-  <div class="result-score-big" id="result-score-big"></div>
-  <p class="result-score-label">correct answers / правильных ответов</p>
-  <div class="result-btns" style="margin-top:24px;">
-    <button class="result-btn primary" onclick="replayWorld()">▶ Play again</button>
-    <button class="result-btn secondary" onclick="goHome()">🏠 Choose world</button>
-  </div>
-</div>
-
-<!-- ADMIN PANEL -->
-<div id="screen-admin" style="display:none;">
-  <div class="admin-header">
-    <button class="admin-back" onclick="goHome()">← Back</button>
-    <h2>⚙️ Content admin</h2>
-  </div>
-
-  <!-- Key entry banner (shown when no key set) -->
-  <div id="key-banner" style="display:none; background:#1a1000; border:1.5px solid #6b4c00; border-radius:12px; padding:16px; margin-bottom:16px; flex-direction:column; gap:10px;">
-    <div style="font-size:0.9rem; font-weight:700; color:#ffcc44;">🔑 API key required to use AI features</div>
-    <div style="font-size:0.78rem; color:#aa8833; line-height:1.5;">
-      Get your key at <strong>console.anthropic.com</strong> → API Keys → Create key.<br>
-      It stays in this browser tab only — never saved to any file.
-    </div>
-    <div style="display:flex; gap:8px; align-items:center;">
-      <input id="key-input" type="password" placeholder="sk-ant-…" autocomplete="off"
-        style="flex:1; background:#0a0e1a; border:1px solid #6b4c00; border-radius:8px; padding:10px 12px; color:#fff; font-size:0.85rem; font-family:monospace; outline:none;"
-        onkeydown="if(event.key==='Enter') saveApiKey()">
-      <button onclick="saveApiKey()" style="padding:10px 18px; background:#6b4c00; border:none; border-radius:8px; color:#ffcc44; font-weight:700; cursor:pointer; white-space:nowrap;">Save key</button>
-    </div>
-  </div>
-
-  <!-- Key status bar (shown when key is set) -->
-  <div id="key-status" style="display:none; background:#0d1a0d; border:1px solid #1a4a1a; border-radius:10px; padding:10px 14px; margin-bottom:16px; align-items:center; gap:10px;">
-    <span style="color:#5de898; font-size:0.85rem;">🔑 API key active (session only)</span>
-    <button onclick="clearApiKey()" style="margin-left:auto; background:none; border:1px solid #1e2e48; color:#4a6a8a; padding:4px 12px; border-radius:6px; cursor:pointer; font-size:0.75rem;">Change key</button>
-  </div>
-
-  <div id="admin-worlds-list"></div>
-  <button class="admin-add-world" onclick="showNewWorldModal()">＋ Add new world</button>
-</div>
-
-<!-- MODAL: update questions -->
-<div class="modal-overlay" id="modal-update">
-  <div class="modal-box">
-    <div class="modal-title" id="mu-title">Updating questions…</div>
-    <div class="modal-sub" id="mu-sub"></div>
-    <div class="modal-log" id="mu-log"></div>
-    <div id="mu-preview"></div>
-    <div class="modal-btns">
-      <button class="modal-btn cancel" id="mu-cancel" onclick="closeModal('modal-update')">Cancel</button>
-      <button class="modal-btn confirm" id="mu-confirm" style="display:none" onclick="applyUpdate()">✓ Apply update</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL: new world -->
-<div class="modal-overlay" id="modal-newworld">
-  <div class="modal-box">
-    <div class="modal-title">Add new world</div>
-    <div class="modal-sub">Fill in the details. Claude will generate the questions automatically.</div>
-    <div class="nw-row">
-      <div class="nw-field">
-        <label class="nw-label">Emoji icon</label>
-        <input class="nw-input" id="nw-emoji" value="🎯" style="width:80px;">
-      </div>
-      <div class="nw-field">
-        <label class="nw-label">World ID (no spaces)</label>
-        <input class="nw-input" id="nw-id" placeholder="e.g. tactics">
-      </div>
-    </div>
-    <div class="nw-row">
-      <div class="nw-field">
-        <label class="nw-label">Name in English</label>
-        <input class="nw-input" id="nw-name-en" placeholder="e.g. Tactics & Rules">
-      </div>
-      <div class="nw-field">
-        <label class="nw-label">Name in Russian</label>
-        <input class="nw-input" id="nw-name-ru" placeholder="e.g. Тактика и правила">
-      </div>
-    </div>
-    <div class="nw-field">
-      <label class="nw-label">Topic description (for AI — be specific)</label>
-      <input class="nw-input" id="nw-topic" placeholder="e.g. Football tactics, formations (4-4-2, 4-3-3), offside rule, fouls, cards">
-    </div>
-    <div class="nw-field">
-      <label class="nw-label">Number of questions</label>
-      <input class="nw-input" id="nw-count" type="number" value="15" min="5" max="30" style="width:100px;">
-    </div>
-    <div class="modal-btns">
-      <button class="modal-btn cancel" onclick="closeModal('modal-newworld')">Cancel</button>
-      <button class="modal-btn confirm" onclick="createNewWorld()">Generate questions →</button>
-    </div>
-  </div>
-</div>
-
-<!-- ══════════════════════════════════════════════════
-     SECTION 3: GAME ENGINE
-     ► This section never changes during content updates.
-══════════════════════════════════════════════════ -->
-<script>
 // ── STATE ────────────────────────────────────────────
 let activeWorldId  = null;
 let questions      = [];
@@ -1060,7 +1062,7 @@ let apiKey         = sessionStorage.getItem('petr_quiz_api_key') || '';
 // ── ROUTING ──────────────────────────────────────────
 function showScreen(id) {
   ['screen-home','screen-quiz','screen-results','screen-admin'].forEach(s => {
-    document.getElementById(s).style.display = s === id ? '' : 'none';
+    document.getElementById(s).style.display = s === id ? 'block' : 'none';
   });
 }
 function goHome()   { showScreen('screen-home'); }
@@ -1492,9 +1494,33 @@ function shuffle(arr) {
   return arr;
 }
 
+
+// ── STATIC EVENT LISTENERS (no inline onclick — CSP safe) ────────────────
+function initEventListeners() {
+  const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+  const onKey = (id, key, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('keydown', e => { if (e.key === key) fn(); }); };
+
+  on('btn-show-admin',   showAdmin);
+  on('btn-quiz-back',    goHome);
+  on('next-btn',         nextQuestion);
+  on('btn-replay',       replayWorld);
+  on('btn-results-home', goHome);
+  on('btn-admin-back',   goHome);
+  on('btn-save-key',     saveApiKey);
+  on('btn-clear-key',    clearApiKey);
+  on('btn-add-world',    showNewWorldModal);
+  on('mu-cancel',        () => closeModal('modal-update'));
+  on('mu-confirm',       applyUpdate);
+  on('btn-nw-cancel',    () => closeModal('modal-newworld'));
+  on('btn-nw-confirm',   createNewWorld);
+  onKey('key-input',     'Enter', saveApiKey);
+}
+
 // ── INIT ──────────────────────────────────────────────
 buildHomeGrid();
+initEventListeners();
 showScreen('screen-home');
 </script>
+
 </body>
 </html>
