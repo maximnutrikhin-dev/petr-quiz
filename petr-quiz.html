@@ -3,1526 +3,1092 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Petr's World Cup Quiz ⚽</title>
+<title>Petr's Football & 11+ Quiz ⚽</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background: #0a0e1a;
-    color: #fff;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
+  html { background: #070a14; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: radial-gradient(ellipse at top, #16203a, #070a14 70%); background-attachment: fixed; color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+  .screen { width: 100%; max-width: 640px; padding: 16px; display: none; }
+  button { font-family: inherit; }
 
-  /* ── WORLD SELECT ── */
-  #screen-home { width: 100%; max-width: 600px; padding: 24px 16px; }
-  .home-title { text-align: center; font-size: 2rem; font-weight: 700; margin-bottom: 4px; }
-  .home-sub   { text-align: center; color: #8899aa; font-size: 0.9rem; margin-bottom: 28px; }
-  .worlds-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .world-card {
-    background: #141c2e;
-    border: 1.5px solid #1e2e48;
-    border-radius: 14px;
-    padding: 20px 16px;
-    cursor: pointer;
-    transition: transform .15s, border-color .15s;
-    text-align: center;
-  }
+  /* HOME */
+  .home-head { text-align: center; padding: 22px 0 6px; }
+  .home-head .ball { font-size: 2.8rem; }
+  .home-title { font-size: 1.8rem; font-weight: 800; margin: 4px 0; }
+  .home-sub { color: #8899aa; font-size: .9rem; margin-bottom: 16px; }
+  .trophy-bar { display: flex; align-items: center; gap: 12px; background: linear-gradient(90deg,#3a2a05,#1a1406); border: 1.5px solid #d4a72c; border-radius: 14px; padding: 12px 16px; cursor: pointer; margin-bottom: 18px; transition: transform .15s; }
+  .trophy-bar:hover { transform: translateY(-2px); }
+  .trophy-bar .tb-icon { font-size: 2rem; }
+  .trophy-bar .tb-text { flex: 1; }
+  .trophy-bar .tb-title { font-weight: 800; color: #ffd76a; }
+  .trophy-bar .tb-sub { font-size: .78rem; color: #c9a64a; }
+  .trophy-bar .tb-count { font-size: 1.4rem; font-weight: 800; color: #ffd76a; }
+  .section-label { font-size: .75rem; color: #6688aa; text-transform: uppercase; letter-spacing: .08em; margin: 14px 0 8px; }
+  .worlds-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .world-card { background: #141c2e; border: 1.5px solid #1e2e48; border-radius: 14px; padding: 16px 12px; cursor: pointer; transition: transform .15s, border-color .15s; text-align: center; }
   .world-card:hover { transform: translateY(-3px); border-color: #3a6fd8; }
-  .world-card .wc-emoji { font-size: 2.4rem; display: block; margin-bottom: 8px; }
-  .world-card .wc-name-en  { font-size: 0.75rem; color: #6688aa; margin-bottom: 2px; }
-  .world-card .wc-name-ru  { font-size: 1rem; font-weight: 700; }
-  .world-card .wc-count    { font-size: 0.78rem; color: #4a6a8a; margin-top: 6px; }
-  .home-admin-btn {
-    display: block; margin: 24px auto 0;
-    background: none; border: 1px solid #1e2e48;
-    color: #4a6a8a; padding: 8px 20px;
-    border-radius: 20px; cursor: pointer; font-size: 0.8rem;
-    transition: border-color .2s, color .2s;
-  }
-  .home-admin-btn:hover { border-color: #3a6fd8; color: #7aabff; }
+  .wc-emoji { font-size: 2.2rem; display: block; margin-bottom: 6px; }
+  .wc-name-ru { font-size: 1rem; font-weight: 700; }
+  .wc-name-en { font-size: .75rem; color: #6688aa; font-style: italic; }
+  .wc-count { font-size: .74rem; color: #4a6a8a; margin-top: 6px; }
+  .wc-best { font-size: .74rem; color: #5de898; margin-top: 2px; }
+  .home-small-btn { display: block; margin: 22px auto 0; background: none; border: 1px solid #1e2e48; color: #4a6a8a; padding: 7px 18px; border-radius: 20px; cursor: pointer; font-size: .78rem; }
 
-  /* ── QUIZ SCREEN ── */
-  #screen-quiz { width: 100%; max-width: 600px; padding: 16px; display: none; }
-  .quiz-topbar {
-    display: flex; align-items: center; gap: 12px;
-    margin-bottom: 16px;
-  }
-  .quiz-back {
-    background: none; border: 1px solid #1e2e48; color: #8899aa;
-    padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 0.8rem;
-  }
+  /* QUIZ */
+  .quiz-topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .pill-btn { background: none; border: 1px solid #1e2e48; color: #8899aa; padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: .8rem; }
   .quiz-progress-wrap { flex: 1; }
-  .quiz-progress-bar {
-    height: 6px; background: #1e2e48; border-radius: 3px; overflow: hidden;
-  }
+  .quiz-progress-bar { height: 6px; background: #1e2e48; border-radius: 3px; overflow: hidden; }
   .quiz-progress-fill { height: 100%; border-radius: 3px; transition: width .3s; }
-  .quiz-progress-label { font-size: 0.75rem; color: #6688aa; margin-top: 4px; text-align: right; }
-  .quiz-score-badge {
-    background: #1e2e48; border-radius: 20px;
-    padding: 4px 12px; font-size: 0.85rem; font-weight: 700; white-space: nowrap;
-  }
-
-  .question-card {
-    background: #141c2e; border: 1px solid #1e2e48;
-    border-radius: 16px; padding: 22px 20px; margin-bottom: 14px;
-  }
-  .q-world-label { font-size: 0.72rem; color: #4a6a8a; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px; }
-  .q-image-wrap  { text-align: center; margin-bottom: 14px; }
-  .q-image-wrap img { max-height: 120px; max-width: 100%; border-radius: 8px; object-fit: contain; }
-  .q-text-en  { font-size: 1.05rem; font-weight: 600; line-height: 1.4; margin-bottom: 4px; }
-  .q-text-ru  { font-size: 0.85rem; color: #8899aa; line-height: 1.4; }
-
-  .answers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .answer-btn {
-    background: #141c2e; border: 1.5px solid #1e2e48;
-    border-radius: 12px; padding: 14px 12px;
-    cursor: pointer; text-align: left; transition: background .15s, border-color .15s;
-    font-size: 0.9rem; color: #fff; line-height: 1.3;
-  }
+  .quiz-progress-label { font-size: .75rem; color: #6688aa; margin-top: 4px; text-align: right; }
+  .score-badge { background: #1e2e48; border-radius: 20px; padding: 4px 12px; font-size: .85rem; font-weight: 700; white-space: nowrap; }
+  .question-card { background: #141c2e; border: 1px solid #1e2e48; border-radius: 16px; padding: 20px; margin-bottom: 14px; }
+  .q-meta { display: flex; justify-content: space-between; font-size: .72rem; color: #4a6a8a; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px; }
+  .q-level { color: #c9a64a; }
+  .q-image-wrap { text-align: center; margin-bottom: 14px; }
+  .q-image-wrap img { max-height: 170px; max-width: 100%; border-radius: 10px; object-fit: contain; }
+  .q-image-wrap.crest img { background: #fff; padding: 12px; max-height: 150px; }
+  .q-image-wrap.photo img { max-height: 200px; object-fit: cover; }
+  .q-text-en { font-size: 1.08rem; font-weight: 600; line-height: 1.45; margin-bottom: 4px; }
+  .q-text-en .big { font-size: 1.5rem; font-weight: 800; letter-spacing: .04em; color: #ffd76a; }
+  .q-text-ru { font-size: .85rem; color: #8899aa; line-height: 1.4; font-style: italic; }
+  .q-text-main { font-size: 1.15rem; font-weight: 700; line-height: 1.45; margin-bottom: 6px; }
+  .q-text-sub { font-size: .82rem; color: #8899aa; line-height: 1.4; font-style: italic; }
+  .answer-btn .ans-main { font-size: 1rem; font-weight: 600; }
+  .answer-btn .ans-sub { font-size: .74rem; color: #6688aa; margin-top: 3px; font-style: italic; }
+  .beacon-tag { display: inline-block; background: #3a2a05; color: #ffd76a; border: 1px solid #d4a72c; border-radius: 6px; font-size: .7rem; padding: 2px 8px; margin-bottom: 8px; }
+  .answers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .answer-btn { background: #141c2e; border: 1.5px solid #1e2e48; border-radius: 12px; padding: 14px 12px; cursor: pointer; text-align: left; transition: background .15s, border-color .15s; font-size: .95rem; color: #fff; line-height: 1.3; }
   .answer-btn:hover:not(:disabled) { background: #1a2540; border-color: #3a6fd8; }
-  .answer-btn.correct  { background: #0d3320; border-color: #2a9d5c; color: #5de898; }
-  .answer-btn.wrong    { background: #330d0d; border-color: #9d2a2a; color: #e85d5d; }
+  .answer-btn.correct { background: #0d3320; border-color: #2a9d5c; color: #5de898; }
+  .answer-btn.wrong { background: #330d0d; border-color: #9d2a2a; color: #e85d5d; }
   .answer-btn:disabled { cursor: default; }
-  .answer-btn .ans-ru  { font-size: 0.75rem; color: #6688aa; margin-top: 3px; }
-
-  .feedback-bar {
-    border-radius: 12px; padding: 14px 18px;
-    font-size: 0.95rem; font-weight: 600;
-    display: none; margin-bottom: 14px;
-    align-items: center; gap: 10px;
-  }
+  .answer-btn .ans-ru { font-size: .75rem; color: #6688aa; margin-top: 3px; font-style: italic; }
+  .input-row { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .input-row .affix { font-size: 1.3rem; font-weight: 700; color: #8899aa; }
+  .num-input { flex: 1; background: #0f1826; border: 2px solid #1e2e48; border-radius: 12px; padding: 14px; color: #fff; font-size: 1.4rem; font-weight: 700; outline: none; min-width: 0; }
+  .num-input:focus { border-color: #d4a72c; }
+  .num-input.correct { border-color: #2a9d5c; color: #5de898; }
+  .num-input.wrong { border-color: #9d2a2a; color: #e85d5d; }
+  .check-btn { background: #6b4c00; border: none; border-radius: 12px; color: #ffd76a; font-weight: 800; padding: 16px 20px; cursor: pointer; font-size: 1rem; }
+  .check-btn:disabled { opacity: .5; cursor: default; }
+  .feedback-bar { border-radius: 12px; padding: 14px 16px; font-size: .95rem; font-weight: 600; display: none; margin-bottom: 14px; gap: 12px; align-items: flex-start; }
   .feedback-bar.correct { background: #0d3320; color: #5de898; display: flex; }
-  .feedback-bar.wrong   { background: #330d0d; color: #e85d5d; display: flex; }
-  .feedback-bar .fb-fact { font-size: 0.8rem; font-weight: 400; color: #aac8aa; margin-top: 3px; }
-  .next-btn {
-    display: none; width: 100%; padding: 14px;
-    background: #1a3a7a; border: none; border-radius: 12px;
-    color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer;
-    transition: background .2s;
-  }
+  .feedback-bar.wrong { background: #330d0d; color: #e85d5d; display: flex; }
+  .feedback-bar .fb-fact { font-size: .82rem; font-weight: 400; color: #c8d8c8; margin-top: 4px; line-height: 1.4; }
+  .feedback-bar .fb-icon { font-size: 1.3rem; }
+  .reveal { display: none; text-align: center; margin-bottom: 14px; animation: pop .4s ease-out; }
+  .reveal img { width: 160px; height: 190px; object-fit: cover; object-position: top; border-radius: 14px; border: 3px solid #d4a72c; box-shadow: 0 0 24px rgba(255,200,60,.35); }
+  .reveal .rv-name { font-weight: 800; margin-top: 6px; color: #ffd76a; }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .next-btn { display: none; width: 100%; padding: 14px; background: #1a3a7a; border: none; border-radius: 12px; color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer; }
   .next-btn:hover { background: #2450a8; }
+  .loading { text-align: center; padding: 60px 0; color: #8899aa; }
+  .spinner { display: inline-block; width: 22px; height: 22px; border: 3px solid #3a6fd8; border-top-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; margin-bottom: 10px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
 
-  /* ── RESULTS ── */
-  #screen-results { width: 100%; max-width: 600px; padding: 32px 16px; display: none; text-align: center; }
+  /* RESULTS */
+  #screen-results { text-align: center; padding-top: 32px; }
   .result-trophy { font-size: 4rem; margin-bottom: 8px; }
-  .result-title  { font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; }
-  .result-sub    { color: #8899aa; margin-bottom: 24px; }
-  .result-score-big { font-size: 3rem; font-weight: 700; color: #ffd700; }
-  .result-score-label { color: #6688aa; font-size: 0.9rem; margin-bottom: 24px; }
-  .result-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-  .result-btn {
-    padding: 12px 24px; border-radius: 12px; border: none;
-    font-size: 0.95rem; font-weight: 600; cursor: pointer;
-  }
+  .result-title { font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; }
+  .result-sub { color: #8899aa; margin-bottom: 18px; }
+  .result-score-big { font-size: 3rem; font-weight: 800; color: #ffd700; }
+  .result-score-label { color: #6688aa; font-size: .9rem; margin-bottom: 8px; }
+  .result-points { color: #c9a64a; font-size: .9rem; margin-bottom: 20px; }
+  .result-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+  .result-btn { padding: 12px 24px; border-radius: 12px; border: none; font-size: .95rem; font-weight: 600; cursor: pointer; }
   .result-btn.primary { background: #1a3a7a; color: #fff; }
   .result-btn.secondary { background: #141c2e; border: 1px solid #1e2e48; color: #8899aa; }
+  .result-btn.gold { background: #6b4c00; color: #ffd76a; }
 
-  /* ── ADMIN PANEL ── */
-  #screen-admin { width: 100%; max-width: 640px; padding: 16px; display: none; }
-  .admin-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
-  .admin-header h2 { font-size: 1.2rem; font-weight: 700; flex: 1; }
-  .admin-back { background: none; border: 1px solid #1e2e48; color: #8899aa; padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 0.8rem; }
-  .admin-world-card {
-    background: #141c2e; border: 1px solid #1e2e48; border-radius: 14px;
-    padding: 16px; margin-bottom: 12px;
-  }
-  .admin-world-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-  .admin-world-header .aw-emoji { font-size: 1.4rem; }
-  .admin-world-header .aw-name  { font-weight: 700; flex: 1; }
-  .admin-world-header .aw-count { font-size: 0.8rem; color: #4a6a8a; }
-  .admin-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-  .admin-btn {
-    padding: 8px 16px; border-radius: 8px; border: 1px solid #1e2e48;
-    background: #0f1826; color: #aaccff; font-size: 0.82rem; cursor: pointer;
-    transition: background .15s, border-color .15s;
-  }
-  .admin-btn:hover { background: #1a2e50; border-color: #3a6fd8; }
-  .admin-btn.danger { color: #ff8888; border-color: #3a1a1a; }
-  .admin-btn.danger:hover { background: #2e1010; }
-  .admin-btn:disabled { opacity: .5; cursor: default; }
-  .admin-add-world {
-    width: 100%; padding: 14px; background: none;
-    border: 1.5px dashed #1e2e48; border-radius: 14px;
-    color: #4a6a8a; font-size: 0.9rem; cursor: pointer;
-    transition: border-color .2s, color .2s;
-  }
-  .admin-add-world:hover { border-color: #3a6fd8; color: #7aabff; }
+  /* TROPHY ROOM */
+  .tr-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .tr-head h2 { flex: 1; font-size: 1.3rem; color: #ffd76a; }
+  .tr-sub { font-size: .8rem; color: #8899aa; margin-bottom: 14px; }
+  .tg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .tc { background: linear-gradient(#141c2e, #0c1222); border: 1px solid #23314f; border-radius: 12px; padding: 8px 6px 10px; text-align: center; position: relative; cursor: pointer; }
+  .tc .ph { height: 130px; display: flex; align-items: center; justify-content: center; border-radius: 8px; overflow: hidden; background: #05070d; position: relative; }
+  .tc img { max-height: 130px; max-width: 100%; object-fit: contain; }
+  .tc.on { border-color: #d4a72c; box-shadow: 0 0 16px rgba(255,200,60,.3); }
+  .tc.off img { filter: grayscale(1) brightness(.33); }
+  .tc.off .ph::after { content: "🔒"; position: absolute; font-size: 26px; }
+  .tc .n { font-size: .8rem; font-weight: 700; margin-top: 6px; }
+  .tc .e { font-size: .66rem; color: #7f93b5; font-style: italic; }
+  .tc .c { font-size: .66rem; color: #c9a64a; margin-top: 4px; line-height: 1.3; }
+  .tc .prog { height: 4px; background: #1e2e48; border-radius: 2px; margin: 5px 6px 0; overflow: hidden; }
+  .tc .prog div { height: 100%; background: #d4a72c; }
 
-  /* ── MODAL / OVERLAY ── */
-  .modal-overlay {
-    display: none; position: fixed; inset: 0;
-    background: rgba(0,0,10,.85); z-index: 100;
-    align-items: center; justify-content: center; padding: 16px;
-  }
+  /* MODALS */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,10,.88); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
   .modal-overlay.active { display: flex; }
-  .modal-box {
-    background: #141c2e; border: 1px solid #1e2e48;
-    border-radius: 18px; padding: 24px; width: 100%; max-width: 520px;
-    max-height: 80vh; overflow-y: auto;
-  }
-  .modal-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
-  .modal-sub   { font-size: 0.82rem; color: #6688aa; margin-bottom: 18px; }
-  .modal-log   {
-    background: #0a0e1a; border-radius: 8px; padding: 12px;
-    font-size: 0.78rem; color: #5de898; font-family: monospace;
-    line-height: 1.8; max-height: 220px; overflow-y: auto;
-    margin-bottom: 16px; white-space: pre-wrap;
-  }
-  .modal-preview-q {
-    background: #0f1826; border-radius: 8px; padding: 10px 12px;
-    margin-bottom: 8px; border-left: 3px solid #3a6fd8;
-    font-size: 0.82rem;
-  }
-  .modal-preview-q .mpq-text { font-weight: 600; margin-bottom: 4px; }
-  .modal-preview-q .mpq-ru   { color: #6688aa; margin-bottom: 6px; }
-  .modal-preview-q .mpq-answers { color: #aac8ff; font-size: 0.75rem; }
-  .modal-btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
-  .modal-btn { padding: 10px 20px; border-radius: 10px; border: none; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
-  .modal-btn.confirm  { background: #1a4a2a; color: #5de898; }
-  .modal-btn.cancel   { background: #1e2e48; color: #8899aa; }
-  .modal-btn.danger   { background: #4a1a1a; color: #e85d5d; }
-  .modal-btn:disabled { opacity: .5; cursor: default; }
-
-  /* ── NEW WORLD FORM ── */
-  .nw-field { margin-bottom: 14px; }
-  .nw-label { font-size: 0.8rem; color: #6688aa; margin-bottom: 6px; display: block; }
-  .nw-input {
-    width: 100%; background: #0f1826; border: 1px solid #1e2e48;
-    border-radius: 8px; padding: 10px 12px; color: #fff; font-size: 0.9rem;
-    outline: none;
-  }
-  .nw-input:focus { border-color: #3a6fd8; }
-  .nw-row { display: flex; gap: 10px; }
-  .nw-row .nw-field { flex: 1; }
-
-  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #3a6fd8; border-top-color: transparent; border-radius: 50%; animation: spin .6s linear infinite; vertical-align: middle; margin-right: 6px; }
-  @keyframes spin { to { transform: rotate(360deg); } }
+  .modal-box { background: #141c2e; border: 1px solid #1e2e48; border-radius: 18px; padding: 24px; width: 100%; max-width: 420px; text-align: center; }
+  .modal-box.gold { border: 2px solid #d4a72c; box-shadow: 0 0 40px rgba(255,200,60,.35); }
+  .unlock-img { max-height: 220px; max-width: 100%; border-radius: 12px; margin: 10px 0; animation: pop .6s ease-out; }
+  .unlock-title { font-size: 1.5rem; font-weight: 800; color: #ffd76a; }
+  .unlock-sub { color: #c9a64a; font-size: .85rem; margin-bottom: 4px; }
+  .modal-text { color: #c8d4e4; font-size: .9rem; line-height: 1.5; margin: 8px 0 16px; }
+  .modal-btns { display: flex; gap: 10px; justify-content: center; }
+  .modal-btn { padding: 10px 20px; border-radius: 10px; border: none; font-size: .9rem; font-weight: 700; cursor: pointer; }
+  .modal-btn.confirm { background: #6b4c00; color: #ffd76a; }
+  .modal-btn.cancel { background: #1e2e48; color: #8899aa; }
+  .modal-btn.danger { background: #4a1a1a; color: #e85d5d; }
+  .credits { font-size: .68rem; color: #3a5070; text-align: center; margin: 18px 0 8px; line-height: 1.4; }
+  @media (max-width: 420px) { .tg { grid-template-columns: repeat(2, 1fr); } .answers-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 
-<!-- ══════════════════════════════════════════════════
-     SECTION 1: GAME DATA
-     ► To add a new world: copy one WORLDS entry and fill it in.
-     ► To update questions: use the Admin panel (⚙️ button on home screen).
-     ► The engine below never needs to change for content updates.
-══════════════════════════════════════════════════ -->
-
-
-<!-- ══════════════════════════════════════════════════
-     SECTION 2: HTML SCREENS
-══════════════════════════════════════════════════ -->
-
-<!-- HOME -->
-<div id="screen-home">
-  <div style="text-align:center; padding: 28px 0 8px;">
-    <div style="font-size:3rem; margin-bottom:8px;">⚽</div>
-    <h1 class="home-title">Petr's World Cup Quiz</h1>
-    <p class="home-sub">Викторина о Чемпионате мира • World Cup Quiz</p>
+<!-- ══════════ SCREENS ══════════ -->
+<div class="screen" id="screen-home">
+  <div class="home-head">
+    <div class="ball">⚽</div>
+    <h1 class="home-title">Petr's Football & 11+ Quiz</h1>
+    <p class="home-sub">Футбол, география и подготовка к 11+ · Clitheroe</p>
   </div>
-  <div class="worlds-grid" id="worlds-grid"></div>
-  <button class="home-admin-btn" id="btn-show-admin">⚙️ Admin — update questions</button>
+  <div class="trophy-bar" id="btn-trophies">
+    <span class="tb-icon">🏆</span>
+    <div class="tb-text"><div class="tb-title">Трофейная комната · Trophy Room</div><div class="tb-sub" id="tb-sub"></div></div>
+    <span class="tb-count" id="tb-count">0/15</span>
+  </div>
+  <div class="section-label">📚 11+ подготовка</div>
+  <div class="worlds-grid" id="grid-study"></div>
+  <div class="section-label">⚽ Футбол и мир</div>
+  <div class="worlds-grid" id="grid-fun"></div>
+  <button class="home-small-btn" id="btn-reset">⚙️ Сбросить прогресс · Reset progress</button>
+  <div class="credits">Photos: Wikipedia / Wikimedia Commons contributors (CC BY-SA and other free licences). Club crests are trademarks of their clubs — used here for a private family game.</div>
 </div>
 
-<!-- QUIZ -->
-<div id="screen-quiz">
+<div class="screen" id="screen-quiz">
   <div class="quiz-topbar">
-    <button class="quiz-back" id="btn-quiz-back">← Home</button>
+    <button class="pill-btn" id="btn-quiz-back">← Home</button>
     <div class="quiz-progress-wrap">
-      <div class="quiz-progress-bar">
-        <div class="quiz-progress-fill" id="progress-fill" style="width:0%"></div>
-      </div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="progress-fill" style="width:0%"></div></div>
       <div class="quiz-progress-label" id="progress-label"></div>
     </div>
-    <div class="quiz-score-badge">⭐ <span id="score-display">0</span></div>
+    <div class="score-badge">⭐ <span id="score-display">0</span></div>
   </div>
-  <div class="question-card" id="question-card"></div>
-  <div class="feedback-bar" id="feedback-bar"></div>
-  <div class="answers-grid" id="answers-grid"></div>
-  <button class="next-btn" id="next-btn">Next →</button>
+  <div id="quiz-body"></div>
 </div>
 
-<!-- RESULTS -->
-<div id="screen-results">
+<div class="screen" id="screen-results">
   <div class="result-trophy" id="result-trophy">🏆</div>
-  <h2 class="result-title" id="result-title">Well done!</h2>
+  <h2 class="result-title" id="result-title"></h2>
   <p class="result-sub" id="result-sub"></p>
   <div class="result-score-big" id="result-score-big"></div>
   <p class="result-score-label">correct answers / правильных ответов</p>
-  <div class="result-btns" style="margin-top:24px;">
-    <button class="result-btn primary" id="btn-replay">▶ Play again</button>
-    <button class="result-btn secondary" id="btn-results-home">🏠 Choose world</button>
+  <p class="result-points" id="result-points"></p>
+  <div class="result-btns">
+    <button class="result-btn primary" id="btn-replay">▶ Ещё раунд · Play again</button>
+    <button class="result-btn gold" id="btn-results-trophies">🏆 Трофеи</button>
+    <button class="result-btn secondary" id="btn-results-home">🏠 Миры</button>
   </div>
 </div>
 
-<!-- ADMIN PANEL -->
-<div id="screen-admin" style="display:none;">
-  <div class="admin-header">
-    <button class="admin-back" id="btn-admin-back">← Back</button>
-    <h2>⚙️ Content admin</h2>
+<div class="screen" id="screen-trophies">
+  <div class="tr-head">
+    <button class="pill-btn" id="btn-tr-back">← Home</button>
+    <h2>🏆 Трофейная комната</h2>
   </div>
-
-  <!-- Key entry banner (shown when no key set) -->
-  <div id="key-banner" style="display:none; background:#1a1000; border:1.5px solid #6b4c00; border-radius:12px; padding:16px; margin-bottom:16px; flex-direction:column; gap:10px;">
-    <div style="font-size:0.9rem; font-weight:700; color:#ffcc44;">🔑 API key required to use AI features</div>
-    <div style="font-size:0.78rem; color:#aa8833; line-height:1.5;">
-      Get your key at <strong>console.anthropic.com</strong> → API Keys → Create key.<br>
-      It stays in this browser tab only — never saved to any file.
-    </div>
-    <div style="display:flex; gap:8px; align-items:center;">
-      <input id="key-input" type="password" placeholder="sk-ant-…" autocomplete="off"
-        style="flex:1; background:#0a0e1a; border:1px solid #6b4c00; border-radius:8px; padding:10px 12px; color:#fff; font-size:0.85rem; font-family:monospace; outline:none;"
-        id="key-input">
-      <button id="btn-save-key" style="padding:10px 18px; background:#6b4c00; border:none; border-radius:8px; color:#ffcc44; font-weight:700; cursor:pointer; white-space:nowrap;">Save key</button>
-    </div>
-  </div>
-
-  <!-- Key status bar (shown when key is set) -->
-  <div id="key-status" style="display:none; background:#0d1a0d; border:1px solid #1a4a1a; border-radius:10px; padding:10px 14px; margin-bottom:16px; align-items:center; gap:10px;">
-    <span style="color:#5de898; font-size:0.85rem;">🔑 API key active (session only)</span>
-    <button id="btn-clear-key" style="margin-left:auto; background:none; border:1px solid #1e2e48; color:#4a6a8a; padding:4px 12px; border-radius:6px; cursor:pointer; font-size:0.75rem;">Change key</button>
-  </div>
-
-  <div id="admin-worlds-list"></div>
-  <button class="admin-add-world" id="btn-add-world">＋ Add new world</button>
+  <p class="tr-sub" id="tr-sub"></p>
+  <div class="tg" id="trophy-grid"></div>
 </div>
 
-<!-- MODAL: update questions -->
-<div class="modal-overlay" id="modal-update">
+<div class="modal-overlay" id="modal-unlock">
+  <div class="modal-box gold">
+    <div class="unlock-sub">🎉 НОВЫЙ ТРОФЕЙ! · NEW TROPHY!</div>
+    <img class="unlock-img" id="unlock-img" alt="">
+    <div class="unlock-title" id="unlock-title"></div>
+    <div class="unlock-sub" id="unlock-en"></div>
+    <div class="modal-text" id="unlock-text"></div>
+    <div class="modal-btns"><button class="modal-btn confirm" id="btn-unlock-ok">Ура! · Awesome!</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-info">
   <div class="modal-box">
-    <div class="modal-title" id="mu-title">Updating questions…</div>
-    <div class="modal-sub" id="mu-sub"></div>
-    <div class="modal-log" id="mu-log"></div>
-    <div id="mu-preview"></div>
-    <div class="modal-btns">
-      <button class="modal-btn cancel" id="mu-cancel">Cancel</button>
-      <button class="modal-btn confirm" id="mu-confirm" style="display:none">✓ Apply update</button>
-    </div>
+    <img class="unlock-img" id="info-img" alt="" style="max-height:160px">
+    <div class="unlock-title" id="info-title" style="font-size:1.2rem"></div>
+    <div class="unlock-sub" id="info-en"></div>
+    <div class="modal-text" id="info-text"></div>
+    <div class="modal-btns"><button class="modal-btn cancel" id="btn-info-ok">OK</button></div>
   </div>
 </div>
 
-<!-- MODAL: new world -->
-<div class="modal-overlay" id="modal-newworld">
+<div class="modal-overlay" id="modal-reset">
   <div class="modal-box">
-    <div class="modal-title">Add new world</div>
-    <div class="modal-sub">Fill in the details. Claude will generate the questions automatically.</div>
-    <div class="nw-row">
-      <div class="nw-field">
-        <label class="nw-label">Emoji icon</label>
-        <input class="nw-input" id="nw-emoji" value="🎯" style="width:80px;">
-      </div>
-      <div class="nw-field">
-        <label class="nw-label">World ID (no spaces)</label>
-        <input class="nw-input" id="nw-id" placeholder="e.g. tactics">
-      </div>
-    </div>
-    <div class="nw-row">
-      <div class="nw-field">
-        <label class="nw-label">Name in English</label>
-        <input class="nw-input" id="nw-name-en" placeholder="e.g. Tactics & Rules">
-      </div>
-      <div class="nw-field">
-        <label class="nw-label">Name in Russian</label>
-        <input class="nw-input" id="nw-name-ru" placeholder="e.g. Тактика и правила">
-      </div>
-    </div>
-    <div class="nw-field">
-      <label class="nw-label">Topic description (for AI — be specific)</label>
-      <input class="nw-input" id="nw-topic" placeholder="e.g. Football tactics, formations (4-4-2, 4-3-3), offside rule, fouls, cards">
-    </div>
-    <div class="nw-field">
-      <label class="nw-label">Number of questions</label>
-      <input class="nw-input" id="nw-count" type="number" value="15" min="5" max="30" style="width:100px;">
-    </div>
-    <div class="modal-btns">
-      <button class="modal-btn cancel" id="btn-nw-cancel">Cancel</button>
-      <button class="modal-btn confirm" id="btn-nw-confirm">Generate questions →</button>
-    </div>
+    <div class="unlock-title" style="font-size:1.2rem">Сбросить весь прогресс?</div>
+    <div class="modal-text">Все трофеи и статистика будут удалены. Это нельзя отменить.<br><i>All trophies and stats will be deleted.</i></div>
+    <div class="modal-btns"><button class="modal-btn cancel" id="btn-reset-no">Отмена</button><button class="modal-btn danger" id="btn-reset-yes">Сбросить</button></div>
   </div>
 </div>
 
-<!-- ══════════════════════════════════════════════════
-     SECTION 3: GAME ENGINE
-     ► This section never changes during content updates.
-══════════════════════════════════════════════════ -->
 <script>
+/* ══════════════════════════════════════════════════════════════
+   SECTION 1: DATA
+   Question format:
+     q   – question (English)          r – Russian line (optional)
+     a   – answers, FIRST is correct. "English|Русский" adds a Russian line.
+     l   – level 1 easy · 2 medium · 3 hard
+     f   – fact shown after answering (optional)
+     img – {w:"Wikipedia article"} | {c:"Commons file name"} | {flag:"iso code"}
+     rev – photo revealed after answering: {w:"Wikipedia article"} or {c:"file"}, name
+     inp – true → typed numeric answer (Beacon style), a[0] is the number; pre/suf = unit
+   ══════════════════════════════════════════════════════════════ */
 
-const WORLDS = [
-  {
-    id: "clubs",
-    emoji: "🏆",
-    nameEn: "Club Football",
-    nameRu: "Клубный футбол",
-    color: "#3a6fd8",
-    questions: [
-      {
-        en: "Which club has won the most UEFA Champions League titles?",
-        ru: "Какой клуб выиграл больше всего титулов Лиги чемпионов УЕФА?",
-        image: "https://en.wikipedia.org/wiki/Special:FilePath/Real_Madrid_CF.svg?width=200",
-        answers: [
-          { en: "Real Madrid", ru: "Реал Мадрид", correct: true },
-          { en: "Barcelona", ru: "Барселона", correct: false },
-          { en: "Bayern Munich", ru: "Бавария", correct: false },
-          { en: "AC Milan", ru: "Милан", correct: false }
-        ]
-      },
-      {
-        en: "Which club plays at Old Trafford?",
-        ru: "Какой клуб играет на Олд Траффорд?",
-        image: "https://en.wikipedia.org/wiki/Special:FilePath/Manchester_United_FC_crest.svg?width=200",
-        answers: [
-          { en: "Manchester City", ru: "Манчестер Сити", correct: false },
-          { en: "Manchester United", ru: "Манчестер Юнайтед", correct: true },
-          { en: "Liverpool", ru: "Ливерпуль", correct: false },
-          { en: "Arsenal", ru: "Арсенал", correct: false }
-        ]
-      },
-      {
-        en: "What colour are Chelsea's home shirts?",
-        ru: "Какого цвета домашние футболки Челси?",
-        image: "https://en.wikipedia.org/wiki/Special:FilePath/Chelsea_FC.svg?width=200",
-        answers: [
-          { en: "Red", ru: "Красный", correct: false },
-          { en: "Blue", ru: "Синий", correct: true },
-          { en: "White", ru: "Белый", correct: false },
-          { en: "Black", ru: "Чёрный", correct: false }
-        ]
-      },
-      {
-        en: "Which Italian club is called 'The Old Lady'?",
-        ru: "Какой итальянский клуб называют «Старой синьорой»?",
-        image: "https://en.wikipedia.org/wiki/Special:FilePath/Juventus_FC_2017_icon_(black).svg?width=200",
-        answers: [
-          { en: "AC Milan", ru: "Милан", correct: false },
-          { en: "Inter Milan", ru: "Интер", correct: false },
-          { en: "Juventus", ru: "Ювентус", correct: true },
-          { en: "Roma", ru: "Рома", correct: false }
-        ]
-      },
-      {
-        en: "Liverpool FC plays at which famous stadium?",
-        ru: "На каком знаменитом стадионе играет Ливерпуль?",
-        image: "https://en.wikipedia.org/wiki/Special:FilePath/Liverpool_FC.svg?width=200",
-        answers: [
-          { en: "Stamford Bridge", ru: "Стэмфорд Бридж", correct: false },
-          { en: "Anfield", ru: "Энфилд", correct: true },
-          { en: "Etihad Stadium", ru: "Этихад", correct: false },
-          { en: "Emirates Stadium", ru: "Эмирейтс", correct: false }
-        ]
-      },
-      {
-        en: "Which Spanish club is known as 'Los Blancos'?",
-        ru: "Какой испанский клуб известен как «Лос Бланкос»?",
-        image: "https://en.wikipedia.org/wiki/Special:FilePath/Real_Madrid_CF.svg?width=200",
-        answers: [
-          { en: "Barcelona", ru: "Барселона", correct: false },
-          { en: "Atletico Madrid", ru: "Атлетико Мадрид", correct: false },
-          { en: "Sevilla", ru: "Севилья", correct: false },
-          { en: "Real Madrid", ru: "Реал Мадрид", correct: true }
-        ]
-      },
-      {
-        en: "Bayern Munich is based in which German city?",
-        ru: "В каком немецком городе базируется Бавария Мюнхен?",
-        image: "https://en.wikipedia.org/wiki/Special:FilePath/FC_Bayern_München_logo_(2002–2017).svg?width=200",
-        answers: [
-          { en: "Berlin", ru: "Берлин", correct: false },
-          { en: "Hamburg", ru: "Гамбург", correct: false },
-          { en: "Munich", ru: "Мюнхен", correct: true },
-          { en: "Frankfurt", ru: "Франкфурт", correct: false }
-        ]
-      },
-      {
-        en: "PSG stands for Paris Saint-___?",
-        ru: "ПСЖ расшифровывается как Пари Сен-___?",
-        image: "https://en.wikipedia.org/wiki/Special:FilePath/Paris_Saint-Germain_F.C..svg?width=200",
-        answers: [
-          { en: "George", ru: "Жорж", correct: false },
-          { en: "Germain", ru: "Жермен", correct: true },
-          { en: "Gabriel", ru: "Габриэль", correct: false },
-          { en: "Guillaume", ru: "Гийом", correct: false }
-        ]
-      },
-      {
-        en: "Which club did Erling Haaland join in 2022?",
-        ru: "В какой клуб Эрлинг Холанд перешёл в 2022 году?",
-        image: "https://en.wikipedia.org/wiki/Special:FilePath/Manchester_City_FC_badge.svg?width=200",
-        answers: [
-          { en: "Manchester United", ru: "Манчестер Юнайтед", correct: false },
-          { en: "Chelsea", ru: "Челси", correct: false },
-          { en: "Manchester City", ru: "Манчестер Сити", correct: true },
-          { en: "Arsenal", ru: "Арсенал", correct: false }
-        ]
-      },
-      {
-        en: "Barcelona's home ground is called?",
-        ru: "Домашний стадион Барселоны называется?",
-        image: "https://en.wikipedia.org/wiki/Special:FilePath/FC_Barcelona_(crest).svg?width=200",
-        answers: [
-          { en: "Camp Nou", ru: "Камп Ноу", correct: true },
-          { en: "Bernabéu", ru: "Бернабеу", correct: false },
-          { en: "Nou Mestalla", ru: "Нов Месталья", correct: false },
-          { en: "Metropolitano", ru: "Метрополитано", correct: false }
-        ]
-      },
-      {
-        en: "Which club plays in black and white vertical stripes?",
-        ru: "Какой клуб играет в чёрно-белую вертикальную полоску?",
-        image: "https://en.wikipedia.org/wiki/Special:FilePath/Juventus_FC_2017_icon_(black).svg?width=200",
-        answers: [
-          { en: "AC Milan", ru: "Милан", correct: false },
-          { en: "Juventus", ru: "Ювентус", correct: true },
-          { en: "Inter Milan", ru: "Интер", correct: false },
-          { en: "Borussia Dortmund", ru: "Боруссия Дортмунд", correct: false }
-        ]
-      },
-      {
-        en: "Arsenal's home stadium is called?",
-        ru: "Домашний стадион Арсенала называется?",
-        image: "https://en.wikipedia.org/wiki/Special:FilePath/Arsenal_FC.svg?width=200",
-        answers: [
-          { en: "Stamford Bridge", ru: "Стэмфорд Бридж", correct: false },
-          { en: "Villa Park", ru: "Вилла Парк", correct: false },
-          { en: "Emirates Stadium", ru: "Эмирейтс", correct: true },
-          { en: "Anfield", ru: "Энфилд", correct: false }
-        ]
-      },
-      {
-        en: "Borussia Dortmund's colours are black and ___?",
-        ru: "Цвета Боруссии Дортмунд — чёрный и ___?",
-        image: "https://en.wikipedia.org/wiki/Special:FilePath/Borussia_Dortmund_logo.svg?width=200",
-        answers: [
-          { en: "Red", ru: "Красный", correct: false },
-          { en: "Yellow", ru: "Жёлтый", correct: true },
-          { en: "Green", ru: "Зелёный", correct: false },
-          { en: "Blue", ru: "Синий", correct: false }
-        ]
-      },
-      {
-        en: "Which club is nicknamed 'The Gunners'?",
-        ru: "Какой клуб получил прозвище «Канониры»?",
-        image: "https://en.wikipedia.org/wiki/Special:FilePath/Arsenal_FC.svg?width=200",
-        answers: [
-          { en: "Arsenal", ru: "Арсенал", correct: true },
-          { en: "Chelsea", ru: "Челси", correct: false },
-          { en: "Tottenham", ru: "Тоттенхэм", correct: false },
-          { en: "West Ham", ru: "Вест Хэм", correct: false }
-        ]
-      },
-      {
-        en: "Inter Milan plays in which city?",
-        ru: "В каком городе играет Интер Милан?",
-        image: "https://en.wikipedia.org/wiki/Special:FilePath/Inter_Milan.svg?width=200",
-        answers: [
-          { en: "Rome", ru: "Рим", correct: false },
-          { en: "Turin", ru: "Турин", correct: false },
-          { en: "Naples", ru: "Неаполь", correct: false },
-          { en: "Milan", ru: "Милан", correct: true }
-        ]
-      }
-    ]
-  },
-  {
-    id: "players",
-    emoji: "⭐",
-    nameEn: "Star Players",
-    nameRu: "Звёздные игроки",
-    color: "#d4a017",
-    questions: [
-      {
-        en: "How many Ballon d'Or awards has Lionel Messi won?",
-        ru: "Сколько «Золотых мячей» выиграл Лионель Месси?",
-        image: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Lionel-Messi-Argentina-2022-FIFA-World-Cup_%28cropped%29.jpg/220px-Lionel-Messi-Argentina-2022-FIFA-World-Cup_%28cropped%29.jpg",
-        answers: [
-          { en: "6", ru: "6", correct: false },
-          { en: "7", ru: "7", correct: false },
-          { en: "8", ru: "8", correct: true },
-          { en: "5", ru: "5", correct: false }
-        ]
-      },
-      {
-        en: "Which country does Kylian Mbappé play for?",
-        ru: "За какую страну играет Килиан Мбаппе?",
-        image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/2019-07-17_SG_Dynamo_Dresden_vs._Paris_Saint-Germain_by_Sandro_Halank%E2%80%93158_%28cropped%29.jpg/220px-2019-07-17_SG_Dynamo_Dresden_vs._Paris_Saint-Germain_by_Sandro_Halank%E2%80%93158_%28cropped%29.jpg",
-        answers: [
-          { en: "Belgium", ru: "Бельгия", correct: false },
-          { en: "France", ru: "Франция", correct: true },
-          { en: "Portugal", ru: "Португалия", correct: false },
-          { en: "Spain", ru: "Испания", correct: false }
-        ]
-      },
-      {
-        en: "Cristiano Ronaldo is from which country?",
-        ru: "Из какой страны Криштиану Роналду?",
-        image: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Cristiano_Ronaldo_playing_for_Portugal_in_FIFA_World_Cup_2022_%28cropped%29.jpg/220px-Cristiano_Ronaldo_playing_for_Portugal_in_FIFA_World_Cup_2022_%28cropped%29.jpg",
-        answers: [
-          { en: "Spain", ru: "Испания", correct: false },
-          { en: "Brazil", ru: "Бразилия", correct: false },
-          { en: "Portugal", ru: "Португалия", correct: true },
-          { en: "Italy", ru: "Италия", correct: false }
-        ]
-      },
-      {
-        en: "Which position does Mohamed Salah play?",
-        ru: "На какой позиции играет Мохамед Салах?",
-        image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Mohamed_Salah_2018.jpg/220px-Mohamed_Salah_2018.jpg",
-        answers: [
-          { en: "Goalkeeper", ru: "Вратарь", correct: false },
-          { en: "Defender", ru: "Защитник", correct: false },
-          { en: "Forward / Winger", ru: "Нападающий / Вингер", correct: true },
-          { en: "Midfielder", ru: "Полузащитник", correct: false }
-        ]
-      },
-      {
-        en: "Erling Haaland is from which country?",
-        ru: "Из какой страны Эрлинг Холанд?",
-        image: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Erling_Haaland_2022.jpg/220px-Erling_Haaland_2022.jpg",
-        answers: [
-          { en: "Sweden", ru: "Швеция", correct: false },
-          { en: "Denmark", ru: "Дания", correct: false },
-          { en: "Norway", ru: "Норвегия", correct: true },
-          { en: "Germany", ru: "Германия", correct: false }
-        ]
-      },
-      {
-        en: "Jude Bellingham plays for which national team?",
-        ru: "За какую национальную сборную играет Джуд Беллингем?",
-        image: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Jude_Bellingham_2021.jpg/220px-Jude_Bellingham_2021.jpg",
-        answers: [
-          { en: "USA", ru: "США", correct: false },
-          { en: "Germany", ru: "Германия", correct: false },
-          { en: "England", ru: "Англия", correct: true },
-          { en: "Spain", ru: "Испания", correct: false }
-        ]
-      },
-      {
-        en: "Vinicius Junior plays for which club?",
-        ru: "В каком клубе играет Виниcius Жуниор?",
-        image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Vinicius_Jr_2023.jpg/220px-Vinicius_Jr_2023.jpg",
-        answers: [
-          { en: "Barcelona", ru: "Барселона", correct: false },
-          { en: "PSG", ru: "ПСЖ", correct: false },
-          { en: "Real Madrid", ru: "Реал Мадрид", correct: true },
-          { en: "Chelsea", ru: "Челси", correct: false }
-        ]
-      },
-      {
-        en: "Which country does Neymar represent?",
-        ru: "Какую страну представляет Неймар?",
-        image: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Neymar_-_Champions_League_2019_%28cropped%29.jpg/220px-Neymar_-_Champions_League_2019_%28cropped%29.jpg",
-        answers: [
-          { en: "Argentina", ru: "Аргентина", correct: false },
-          { en: "Brazil", ru: "Бразилия", correct: true },
-          { en: "Colombia", ru: "Колумбия", correct: false },
-          { en: "Uruguay", ru: "Уругвай", correct: false }
-        ]
-      },
-      {
-        en: "Which player is nicknamed 'CR7'?",
-        ru: "Кого из игроков прозвали «CR7»?",
-        image: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Cristiano_Ronaldo_playing_for_Portugal_in_FIFA_World_Cup_2022_%28cropped%29.jpg/220px-Cristiano_Ronaldo_playing_for_Portugal_in_FIFA_World_Cup_2022_%28cropped%29.jpg",
-        answers: [
-          { en: "Lionel Messi", ru: "Лионель Месси", correct: false },
-          { en: "Kylian Mbappé", ru: "Килиан Мбаппе", correct: false },
-          { en: "Cristiano Ronaldo", ru: "Криштиану Роналду", correct: true },
-          { en: "Neymar", ru: "Неймар", correct: false }
-        ]
-      },
-      {
-        en: "Which Argentinian won the 2022 World Cup as captain?",
-        ru: "Какой аргентинец стал капитаном чемпионов мира 2022 года?",
-        image: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Lionel-Messi-Argentina-2022-FIFA-World-Cup_%28cropped%29.jpg/220px-Lionel-Messi-Argentina-2022-FIFA-World-Cup_%28cropped%29.jpg",
-        answers: [
-          { en: "Di María", ru: "Ди Мария", correct: false },
-          { en: "Álvarez", ru: "Альварес", correct: false },
-          { en: "Messi", ru: "Месси", correct: true },
-          { en: "Dybala", ru: "Дибала", correct: false }
-        ]
-      },
-      {
-        en: "Which goalkeeper is known for saving penalties barefoot? (trick question — none, they all wear boots)",
-        ru: "Что надевают вратари на ноги во время матча?",
-        image: null,
-        answers: [
-          { en: "Boots / Football shoes", ru: "Бутсы / Футбольные кроссовки", correct: true },
-          { en: "Nothing — they play barefoot", ru: "Ничего — играют босиком", correct: false },
-          { en: "Running trainers", ru: "Беговые кроссовки", correct: false },
-          { en: "Ice skates", ru: "Коньки", correct: false }
-        ]
-      },
-      {
-        en: "Salah plays his club football in which country?",
-        ru: "В какой стране Салах играет за клуб?",
-        image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Mohamed_Salah_2018.jpg/220px-Mohamed_Salah_2018.jpg",
-        answers: [
-          { en: "Spain", ru: "Испания", correct: false },
-          { en: "England", ru: "Англия", correct: true },
-          { en: "Germany", ru: "Германия", correct: false },
-          { en: "Egypt", ru: "Египет", correct: false }
-        ]
-      },
-      {
-        en: "Luka Modrić is a legendary midfielder from which country?",
-        ru: "Лука Модрич — легендарный полузащитник из какой страны?",
-        image: null,
-        answers: [
-          { en: "Serbia", ru: "Сербия", correct: false },
-          { en: "Bosnia", ru: "Босния", correct: false },
-          { en: "Croatia", ru: "Хорватия", correct: true },
-          { en: "Slovenia", ru: "Словения", correct: false }
-        ]
-      },
-      {
-        en: "Harry Kane plays for which club?",
-        ru: "В каком клубе играет Харри Кейн?",
-        image: null,
-        answers: [
-          { en: "Manchester United", ru: "Манчестер Юнайтед", correct: false },
-          { en: "Bayern Munich", ru: "Бавария Мюнхен", correct: true },
-          { en: "Tottenham", ru: "Тоттенхэм", correct: false },
-          { en: "Real Madrid", ru: "Реал Мадрид", correct: false }
-        ]
-      },
-      {
-        en: "Which player's real name is Edson Arantes do Nascimento?",
-        ru: "Настоящее имя какого игрока — Эдсон Арантис ду Насименту?",
-        image: null,
-        answers: [
-          { en: "Ronaldo", ru: "Роналдо", correct: false },
-          { en: "Pelé", ru: "Пеле", correct: true },
-          { en: "Zico", ru: "Зико", correct: false },
-          { en: "Garrincha", ru: "Гарринча", correct: false }
-        ]
-      }
-    ]
-  },
-  {
-    id: "worldcup",
-    emoji: "🌍",
-    nameEn: "World Cup History",
-    nameRu: "История Чемпионата мира",
-    color: "#2a9d5c",
-    questions: [
-      {
-        en: "In which country was the 2022 FIFA World Cup held?",
-        ru: "В какой стране проходил Чемпионат мира по футболу 2022 года?",
-        image: "https://flagcdn.com/w160/qa.png",
-        answers: [
-          { en: "UAE", ru: "ОАЭ", correct: false },
-          { en: "Saudi Arabia", ru: "Саудовская Аравия", correct: false },
-          { en: "Qatar", ru: "Катар", correct: true },
-          { en: "Bahrain", ru: "Бахрейн", correct: false }
-        ]
-      },
-      {
-        en: "Which country has won the most FIFA World Cups?",
-        ru: "Какая страна выиграла больше всего Чемпионатов мира по футболу?",
-        image: "https://flagcdn.com/w160/br.png",
-        answers: [
-          { en: "Germany", ru: "Германия", correct: false },
-          { en: "Argentina", ru: "Аргентина", correct: false },
-          { en: "Brazil", ru: "Бразилия", correct: true },
-          { en: "Italy", ru: "Италия", correct: false }
-        ]
-      },
-      {
-        en: "Which country won the 2022 FIFA World Cup?",
-        ru: "Какая страна выиграла Чемпионат мира по футболу 2022 года?",
-        image: "https://flagcdn.com/w160/ar.png",
-        answers: [
-          { en: "France", ru: "Франция", correct: false },
-          { en: "Brazil", ru: "Бразилия", correct: false },
-          { en: "Argentina", ru: "Аргентина", correct: true },
-          { en: "Morocco", ru: "Марокко", correct: false }
-        ]
-      },
-      {
-        en: "In which year was the first FIFA World Cup held?",
-        ru: "В каком году состоялся первый Чемпионат мира по футболу?",
-        image: "https://flagcdn.com/w160/uy.png",
-        answers: [
-          { en: "1930", ru: "1930", correct: true },
-          { en: "1934", ru: "1934", correct: false },
-          { en: "1924", ru: "1924", correct: false },
-          { en: "1950", ru: "1950", correct: false }
-        ]
-      },
-      {
-        en: "England won the World Cup in which year?",
-        ru: "В каком году Англия выиграла Чемпионат мира?",
-        image: "https://flagcdn.com/w160/gb-eng.png",
-        answers: [
-          { en: "1962", ru: "1962", correct: false },
-          { en: "1970", ru: "1970", correct: false },
-          { en: "1966", ru: "1966", correct: true },
-          { en: "1958", ru: "1958", correct: false }
-        ]
-      },
-      {
-        en: "How many players are on the field for each team?",
-        ru: "Сколько игроков выходит на поле от каждой команды?",
-        image: null,
-        answers: [
-          { en: "10", ru: "10", correct: false },
-          { en: "11", ru: "11", correct: true },
-          { en: "12", ru: "12", correct: false },
-          { en: "9", ru: "9", correct: false }
-        ]
-      },
-      {
-        en: "How long is a standard football match (regulation time)?",
-        ru: "Сколько длится стандартный футбольный матч (основное время)?",
-        image: null,
-        answers: [
-          { en: "80 minutes", ru: "80 минут", correct: false },
-          { en: "90 minutes", ru: "90 минут", correct: true },
-          { en: "100 minutes", ru: "100 минут", correct: false },
-          { en: "60 minutes", ru: "60 минут", correct: false }
-        ]
-      },
-      {
-        en: "France won the World Cup in 1998. Where was it hosted?",
-        ru: "Франция выиграла Чемпионат мира 1998 года. Где он проходил?",
-        image: "https://flagcdn.com/w160/fr.png",
-        answers: [
-          { en: "Spain", ru: "Испания", correct: false },
-          { en: "France", ru: "Франция", correct: true },
-          { en: "Italy", ru: "Италия", correct: false },
-          { en: "Germany", ru: "Германия", correct: false }
-        ]
-      },
-      {
-        en: "Which African country reached the World Cup semi-finals in 2022?",
-        ru: "Какая африканская страна вышла в полуфинал Чемпионата мира 2022 года?",
-        image: "https://flagcdn.com/w160/ma.png",
-        answers: [
-          { en: "Nigeria", ru: "Нигерия", correct: false },
-          { en: "Senegal", ru: "Сенегал", correct: false },
-          { en: "Morocco", ru: "Марокко", correct: true },
-          { en: "Egypt", ru: "Египет", correct: false }
-        ]
-      },
-      {
-        en: "What is the trophy awarded to the World Cup winner called?",
-        ru: "Как называется трофей, вручаемый победителю Чемпионата мира?",
-        image: null,
-        answers: [
-          { en: "The Golden Cup", ru: "Золотой кубок", correct: false },
-          { en: "The FIFA Trophy", ru: "Трофей ФИФА", correct: false },
-          { en: "The Jules Rimet Trophy / FIFA World Cup Trophy", ru: "Трофей Жюля Риме / Кубок мира ФИФА", correct: true },
-          { en: "The Champions Cup", ru: "Кубок чемпионов", correct: false }
-        ]
-      },
-      {
-        en: "Germany beat Argentina in the 2014 World Cup final. What was the score?",
-        ru: "Германия победила Аргентину в финале Чемпионата мира 2014 года. Какой был счёт?",
-        image: "https://flagcdn.com/w160/de.png",
-        answers: [
-          { en: "2–0", ru: "2:0", correct: false },
-          { en: "1–0 (a.e.t.)", ru: "1:0 (доп. время)", correct: true },
-          { en: "3–1", ru: "3:1", correct: false },
-          { en: "2–1", ru: "2:1", correct: false }
-        ]
-      },
-      {
-        en: "How many times has Italy won the World Cup?",
-        ru: "Сколько раз Италия выигрывала Чемпионат мира?",
-        image: "https://flagcdn.com/w160/it.png",
-        answers: [
-          { en: "3", ru: "3", correct: false },
-          { en: "4", ru: "4", correct: true },
-          { en: "2", ru: "2", correct: false },
-          { en: "5", ru: "5", correct: false }
-        ]
-      },
-      {
-        en: "Which country will host the 2026 FIFA World Cup?",
-        ru: "Какая страна примет Чемпионат мира по футболу 2026 года?",
-        image: "https://flagcdn.com/w160/us.png",
-        answers: [
-          { en: "USA, Canada & Mexico", ru: "США, Канада и Мексика", correct: true },
-          { en: "Australia & New Zealand", ru: "Австралия и Новая Зеландия", correct: false },
-          { en: "China", ru: "Китай", correct: false },
-          { en: "Japan & South Korea", ru: "Япония и Южная Корея", correct: false }
-        ]
-      },
-      {
-        en: "The ball must fully cross the ___line to count as a goal.",
-        ru: "Мяч должен полностью пересечь ___линию, чтобы засчитать гол.",
-        image: null,
-        answers: [
-          { en: "Goal line", ru: "Линию ворот", correct: true },
-          { en: "Halfway line", ru: "Центральную линию", correct: false },
-          { en: "Penalty line", ru: "Линию штрафной", correct: false },
-          { en: "Touch line", ru: "Боковую линию", correct: false }
-        ]
-      },
-      {
-        en: "Spain won the World Cup for the first time in which year?",
-        ru: "В каком году Испания впервые выиграла Чемпионат мира?",
-        image: "https://flagcdn.com/w160/es.png",
-        answers: [
-          { en: "2006", ru: "2006", correct: false },
-          { en: "2014", ru: "2014", correct: false },
-          { en: "2010", ru: "2010", correct: true },
-          { en: "2002", ru: "2002", correct: false }
-        ]
-      }
-    ]
-  },
-  {
-    id: "culture",
-    emoji: "🌐",
-    nameEn: "Culture & Flags",
-    nameRu: "Культура и флаги",
-    color: "#9b59b6",
-    questions: [
-      {
-        en: "Which country does this flag belong to?",
-        ru: "Какой стране принадлежит этот флаг?",
-        image: "https://flagcdn.com/w160/br.png",
-        answers: [
-          { en: "Argentina", ru: "Аргентина", correct: false },
-          { en: "Brazil", ru: "Бразилия", correct: true },
-          { en: "Bolivia", ru: "Боливия", correct: false },
-          { en: "Colombia", ru: "Колумбия", correct: false }
-        ]
-      },
-      {
-        en: "Which country does this flag belong to?",
-        ru: "Какой стране принадлежит этот флаг?",
-        image: "https://flagcdn.com/w160/jp.png",
-        answers: [
-          { en: "China", ru: "Китай", correct: false },
-          { en: "South Korea", ru: "Южная Корея", correct: false },
-          { en: "Japan", ru: "Япония", correct: true },
-          { en: "Taiwan", ru: "Тайвань", correct: false }
-        ]
-      },
-      {
-        en: "Which country does this flag belong to?",
-        ru: "Какой стране принадлежит этот флаг?",
-        image: "https://flagcdn.com/w160/de.png",
-        answers: [
-          { en: "Austria", ru: "Австрия", correct: false },
-          { en: "Belgium", ru: "Бельгия", correct: false },
-          { en: "Germany", ru: "Германия", correct: true },
-          { en: "Switzerland", ru: "Швейцария", correct: false }
-        ]
-      },
-      {
-        en: "Which country does this flag belong to?",
-        ru: "Какой стране принадлежит этот флаг?",
-        image: "https://flagcdn.com/w160/fr.png",
-        answers: [
-          { en: "Italy", ru: "Италия", correct: false },
-          { en: "France", ru: "Франция", correct: true },
-          { en: "Romania", ru: "Румыния", correct: false },
-          { en: "Netherlands", ru: "Нидерланды", correct: false }
-        ]
-      },
-      {
-        en: "Which country does this flag belong to?",
-        ru: "Какой стране принадлежит этот флаг?",
-        image: "https://flagcdn.com/w160/es.png",
-        answers: [
-          { en: "Portugal", ru: "Португалия", correct: false },
-          { en: "Mexico", ru: "Мексика", correct: false },
-          { en: "Spain", ru: "Испания", correct: true },
-          { en: "Italy", ru: "Италия", correct: false }
-        ]
-      },
-      {
-        en: "Which country does this flag belong to?",
-        ru: "Какой стране принадлежит этот флаг?",
-        image: "https://flagcdn.com/w160/ar.png",
-        answers: [
-          { en: "Brazil", ru: "Бразилия", correct: false },
-          { en: "Uruguay", ru: "Уругвай", correct: false },
-          { en: "Argentina", ru: "Аргентина", correct: true },
-          { en: "Paraguay", ru: "Парагвай", correct: false }
-        ]
-      },
-      {
-        en: "Which country does this flag belong to?",
-        ru: "Какой стране принадлежит этот флаг?",
-        image: "https://flagcdn.com/w160/pt.png",
-        answers: [
-          { en: "Spain", ru: "Испания", correct: false },
-          { en: "Brazil", ru: "Бразилия", correct: false },
-          { en: "Portugal", ru: "Португалия", correct: true },
-          { en: "Morocco", ru: "Марокко", correct: false }
-        ]
-      },
-      {
-        en: "Which country does this flag belong to?",
-        ru: "Какой стране принадлежит этот флаг?",
-        image: "https://flagcdn.com/w160/it.png",
-        answers: [
-          { en: "France", ru: "Франция", correct: false },
-          { en: "Italy", ru: "Италия", correct: true },
-          { en: "Ireland", ru: "Ирландия", correct: false },
-          { en: "Mexico", ru: "Мексика", correct: false }
-        ]
-      },
-      {
-        en: "Which country does this flag belong to?",
-        ru: "Какой стране принадлежит этот флаг?",
-        image: "https://flagcdn.com/w160/gb.png",
-        answers: [
-          { en: "Australia", ru: "Австралия", correct: false },
-          { en: "New Zealand", ru: "Новая Зеландия", correct: false },
-          { en: "United Kingdom", ru: "Великобритания", correct: true },
-          { en: "Canada", ru: "Канада", correct: false }
-        ]
-      },
-      {
-        en: "Which country does this flag belong to?",
-        ru: "Какой стране принадлежит этот флаг?",
-        image: "https://flagcdn.com/w160/nl.png",
-        answers: [
-          { en: "Luxembourg", ru: "Люксембург", correct: false },
-          { en: "France", ru: "Франция", correct: false },
-          { en: "Netherlands", ru: "Нидерланды", correct: true },
-          { en: "Russia", ru: "Россия", correct: false }
-        ]
-      },
-      {
-        en: "Which country does this flag belong to?",
-        ru: "Какой стране принадлежит этот флаг?",
-        image: "https://flagcdn.com/w160/us.png",
-        answers: [
-          { en: "Australia", ru: "Австралия", correct: false },
-          { en: "United Kingdom", ru: "Великобритания", correct: false },
-          { en: "USA", ru: "США", correct: true },
-          { en: "New Zealand", ru: "Новая Зеландия", correct: false }
-        ]
-      },
-      {
-        en: "Which country does this flag belong to?",
-        ru: "Какой стране принадлежит этот флаг?",
-        image: "https://flagcdn.com/w160/ma.png",
-        answers: [
-          { en: "Tunisia", ru: "Тунис", correct: false },
-          { en: "Algeria", ru: "Алжир", correct: false },
-          { en: "Morocco", ru: "Марокко", correct: true },
-          { en: "Egypt", ru: "Египет", correct: false }
-        ]
-      },
-      {
-        en: "Which country does this flag belong to?",
-        ru: "Какой стране принадлежит этот флаг?",
-        image: "https://flagcdn.com/w160/ng.png",
-        answers: [
-          { en: "Nigeria", ru: "Нигерия", correct: true },
-          { en: "Saudi Arabia", ru: "Саудовская Аравия", correct: false },
-          { en: "Ireland", ru: "Ирландия", correct: false },
-          { en: "Pakistan", ru: "Пакистан", correct: false }
-        ]
-      },
-      {
-        en: "Which country does this flag belong to?",
-        ru: "Какой стране принадлежит этот флаг?",
-        image: "https://flagcdn.com/w160/hr.png",
-        answers: [
-          { en: "Slovakia", ru: "Словакия", correct: false },
-          { en: "Serbia", ru: "Сербия", correct: false },
-          { en: "Croatia", ru: "Хорватия", correct: true },
-          { en: "Czech Republic", ru: "Чехия", correct: false }
-        ]
-      },
-      {
-        en: "Which country does this flag belong to?",
-        ru: "Какой стране принадлежит этот флаг?",
-        image: "https://flagcdn.com/w160/sn.png",
-        answers: [
-          { en: "Guinea", ru: "Гвинея", correct: false },
-          { en: "Senegal", ru: "Сенегал", correct: true },
-          { en: "Mali", ru: "Мали", correct: false },
-          { en: "Cameroon", ru: "Камерун", correct: false }
-        ]
-      }
-    ]
-  }
+const TROPHIES = [
+  { id:"wc",    ru:"Кубок мира",        en:"FIFA World Cup",        c:"FIFA World Cup Trophy photo by Djuradj Vujcic.jpg", cond:"15/15 в Арифметике", condEn:"Perfect round in Arithmetic" },
+  { id:"ucl",   ru:"Лига чемпионов",    en:"UEFA Champions League", c:"Trofeo UEFA Champions League.jpg", cond:"15/15 в Задачах и логике", condEn:"Perfect round in Problems & Logic" },
+  { id:"bdo",   ru:"Золотой мяч",       en:"Ballon d'Or",           c:"2016 Ballon dOr CR7Museum.jpg", cond:"15/15 в English Synonyms", condEn:"Perfect round in Synonyms" },
+  { id:"pus",   ru:"Премия Пушкаша",    en:"FIFA Puskás Award",     c:"FIFA Puskas Award 2009 CR7 Museum.jpg", cond:"10 правильных подряд в математике", condEn:"10 maths answers in a row", bright:true },
+  { id:"boot",  ru:"Золотая бутса",     en:"European Golden Shoe",  c:"2011 ESM European Golden Shoe Award CR7 Museum.jpg", cond:"100 правильных по математике всего", condEn:"100 correct maths answers in total" },
+  { id:"euro",  ru:"Кубок Европы",      en:"Henri Delaunay Trophy", c:"Coupe Henri Delaunay 2017.jpg", cond:"100 правильных синонимов всего", condEn:"100 correct synonyms in total" },
+  { id:"glove", ru:"Золотая перчатка",  en:"Golden Glove",          c:"Golden Glove.png", cond:"3 раунда Synonyms подряд без ошибок", condEn:"3 perfect Synonyms rounds in a row" },
+  { id:"pl",    ru:"Премьер-лига",      en:"Premier League Trophy", c:"Premier League Trophy at Manchester's National Football Museum (Ank Kumar) 02.jpg", cond:"15/15 в Истории МЮ", condEn:"Perfect round in Man United history" },
+  { id:"fa",    ru:"Кубок Англии",      en:"FA Cup",                c:"FA Cup.jpg", cond:"15/15 в Стадионах", condEn:"Perfect round in Stadiums" },
+  { id:"cs",    ru:"Суперкубок Англии", en:"FA Community Shield",   c:"FA Community Shield.JPG", cond:"15/15 в Эмблемах", condEn:"Perfect round in Club Crests" },
+  { id:"uel",   ru:"Лига Европы",       en:"UEFA Europa League",    c:"Europa league trophy.jpg", cond:"15/15 в Футболистах", condEn:"Perfect round in Players" },
+  { id:"copa",  ru:"Кубок Америки",     en:"Copa América",          c:"Copa america trofeo.jpg", cond:"15/15 в Географии", condEn:"Perfect round in Geography" },
+  { id:"cwc",   ru:"Клубный чемпионат мира", en:"FIFA Club World Cup", c:"Club World Cup Trophy.png", cond:"Все 8 миров пройдены на 70%+", condEn:"70%+ in all 8 worlds" },
+  { id:"usc",   ru:"Суперкубок УЕФА",   en:"UEFA Super Cup",        c:"UEFA Super Cup Trophy (6896943435).jpg", cond:"Играть 7 дней подряд", condEn:"Play 7 days in a row" },
+  { id:"efl",   ru:"Кубок лиги",        en:"Carabao Cup",           c:"EFL Cup trophy displyed in Liverpool FC museum.jpg", cond:"Любой раунд на 80%+ (12 из 15)", condEn:"Any round with 12/15 or more" }
 ];
 
+const WORLDS = [
+  { id:"arith", group:"study", emoji:"🔢", ru:"Арифметика", en:"Arithmetic", color:"#3a6fd8", math:true, gen:true,
+    questions:[] },
 
-// ── STATE ────────────────────────────────────────────
-let activeWorldId  = null;
-let questions      = [];
-let qIndex         = 0;
-let score          = 0;
-let answered       = false;
-let pendingUpdate  = null; // { worldId, newQuestions }
-let apiKey         = sessionStorage.getItem('petr_quiz_api_key') || '';
+  { id:"logic", group:"study", emoji:"🧩", ru:"Задачи и логика", en:"Problems & Logic", color:"#8e44ad", math:true, questions:[
+    { q:"A match kicks off at 19:45. There are 90 minutes of play and a 15-minute half-time. When does it end (no added time)?", a:["21:30","21:15","21:45","20:15"], l:1, f:"90 + 15 = 105 minutes = 1 h 45 min. 19:45 + 1:45 = 21:30." },
+    { q:"A squad has 25 players. 11 start the match. How many do not start?", a:["14","13","15","16"], l:1, f:"25 − 11 = 14." },
+    { q:"Petr has £20 and buys a scarf for £12.50. How much change does he get?", a:["£7.50","£8.50","£7.00","£8.00"], l:1, f:"£20.00 − £12.50 = £7.50." },
+    { q:"What is the next number? 3, 7, 11, 15, …", a:["19","18","20","21"], l:1, f:"The rule is +4 each time." },
+    { q:"Which number is the largest?", a:["0.7","0.65","0.699","0.07"], l:1, f:"0.7 = 0.700, which is bigger than 0.699 and 0.650." },
+    { q:"A stadium has 4 stands. Each stand has 9,000 seats. How many seats altogether?", a:["36,000","32,000","27,000","45,000"], l:1, f:"4 × 9,000 = 36,000." },
+    { q:"How many minutes are there in 2½ hours?", a:["150","130","140","250"], l:1, f:"2 × 60 + 30 = 150 minutes." },
+    { q:"Round 74,158 to the nearest thousand.", a:["74,000","75,000","74,200","70,000"], l:1, f:"The hundreds digit is 1, so we round down to 74,000." },
+    { q:"If 1st March is a Monday, what day is 15th March?", a:["Monday","Sunday","Tuesday","Wednesday"], l:1, f:"15 − 1 = 14 days = exactly 2 weeks later." },
+    { q:"How many faces does a cube have?", a:["6","8","12","4"], l:1, f:"A cube has 6 faces, 12 edges and 8 vertices." },
+    { q:"Petr scores 3 goals every 4 matches. How many goals will he score in 28 matches?", a:["21","24","18","28"], l:2, f:"28 ÷ 4 = 7 groups, 7 × 3 = 21." },
+    { q:"A coach orders 7 boxes of 12 balls, plus 5 loose balls. How many balls in total?", a:["89","84","94","79"], l:2, f:"7 × 12 = 84, 84 + 5 = 89." },
+    { q:"A rectangle is 12 m long and 7 m wide. What is its perimeter?", a:["38 m","19 m","84 m","26 m"], l:2, f:"Perimeter = 2 × (12 + 7) = 38 m. (84 m² would be the area.)" },
+    { q:"A rectangle is 9 cm by 6 cm. What is its area?", a:["54 cm²","30 cm²","15 cm²","45 cm²"], l:2, f:"Area = 9 × 6 = 54 cm²." },
+    { q:"What is the next number? 2, 6, 12, 20, 30, …", a:["42","40","36","44"], l:2, f:"The gaps grow: +4, +6, +8, +10, then +12." },
+    { q:"In a class there are 2 boys for every 3 girls. There are 30 children. How many boys?", a:["12","10","18","15"], l:2, f:"2 + 3 = 5 parts. 30 ÷ 5 = 6. Boys = 2 × 6 = 12." },
+    { q:"A train leaves at 08:47. The journey takes 1 hour 38 minutes. When does it arrive?", a:["10:25","10:15","10:35","09:85"], l:2, f:"08:47 + 1 h = 09:47. + 38 min = 10:25." },
+    { q:"Two angles of a triangle are 50° and 60°. What is the third angle?", a:["70°","80°","90°","60°"], l:2, f:"Angles in a triangle add up to 180°. 180 − 110 = 70°." },
+    { q:"What is the mean of 4, 7, 9 and 12?", a:["8","7","9","32"], l:2, f:"4 + 7 + 9 + 12 = 32, and 32 ÷ 4 = 8." },
+    { q:"A £40 football shirt has 25% off. What is the sale price?", a:["£30","£15","£35","£10"], l:2, f:"25% of £40 is £10. £40 − £10 = £30." },
+    { q:"Which of these is a prime number?", a:["29","21","27","33"], l:2, f:"29 can only be divided by 1 and 29. 21 = 3×7, 27 = 3×9, 33 = 3×11." },
+    { q:"A quarter of a number is 18. What is the number?", a:["72","4.5","22","54"], l:2, f:"18 × 4 = 72." },
+    { q:"Petr is 10. His dad is 3 times his age plus 4 years. How old is his dad?", a:["34","30","42","37"], l:2, f:"3 × 10 = 30, 30 + 4 = 34." },
+    { q:"A coach holds 52 fans. How many coaches are needed for 300 fans?", a:["6","5","7","58"], l:2, f:"300 ÷ 52 = 5 remainder 40 — the 40 fans still need a 6th coach!" },
+    { q:"What is the angle between the clock hands at exactly 3 o'clock?", a:["90°","180°","45°","30°"], l:2, f:"A quarter turn of the clock face = 90°." },
+    { q:"Ali has twice as many football cards as Ben. Together they have 36. How many does Ali have?", a:["24","12","18","30"], l:2, f:"3 equal parts: 36 ÷ 3 = 12. Ali has 2 parts = 24." },
+    { q:"Two adults' tickets cost £24 each and two children's tickets cost £15 each. They pay with £100. How much change?", a:["22"], pre:"£", inp:true, l:3, f:"2 × 24 + 2 × 15 = 48 + 30 = 78. 100 − 78 = £22." },
+    { q:"I think of a number, multiply it by 6, then subtract 14. The answer is 64. What was my number?", a:["13"], inp:true, l:3, f:"Work backwards: 64 + 14 = 78, 78 ÷ 6 = 13." },
+    { q:"What is the next number? 1, 1, 2, 3, 5, 8, 13, …", a:["21"], inp:true, l:3, f:"Each number is the sum of the two before it: 8 + 13 = 21 (Fibonacci)." },
+    { q:"A league has 6 teams. Each team plays every other team once. How many matches are played?", a:["15"], inp:true, l:3, f:"5 + 4 + 3 + 2 + 1 = 15." },
+    { q:"A pitch has a perimeter of 300 m. Its length is 100 m. How wide is it?", a:["50"], suf:"m", inp:true, l:3, f:"300 − 2 × 100 = 100, and 100 ÷ 2 = 50 m." },
+    { q:"3 pens and 2 rulers cost £3.40. One ruler costs 50p. How much is one pen, in pence?", a:["80"], suf:"p", inp:true, l:3, f:"340 − 100 = 240p for 3 pens. 240 ÷ 3 = 80p." },
+    { q:"A coach travels 120 km in 1 hour 30 minutes. What is its average speed in km/h?", a:["80"], suf:"km/h", inp:true, l:3, f:"120 ÷ 1.5 = 80 km/h." },
+    { q:"What is the smallest number that can be divided exactly by 4, 6 and 10?", a:["60"], inp:true, l:3, f:"60 ÷ 4 = 15, 60 ÷ 6 = 10, 60 ÷ 10 = 6." },
+    { q:"A square has an area of 81 cm². What is its perimeter?", a:["36"], suf:"cm", inp:true, l:3, f:"The side is 9 cm (9 × 9 = 81). Perimeter = 4 × 9 = 36 cm." },
+    { q:"40% of the crowd are away fans. There are 18,000 home fans. How many people are in the crowd?", a:["30000"], inp:true, l:3, f:"Home fans are 60%. 10% = 3,000, so 100% = 30,000." },
+    { q:"Three consecutive numbers add up to 72. What is the largest of them?", a:["25"], inp:true, l:3, f:"72 ÷ 3 = 24 is the middle number: 23 + 24 + 25 = 72." },
+    { q:"5 stickers cost 60p. How much do 18 stickers cost, in pence?", a:["216"], suf:"p", inp:true, l:3, f:"One sticker = 12p. 18 × 12 = 216p." },
+    { q:"A team scored 2, 0, 3, 1 and 4 goals in 5 games. How many must they score in game 6 for a mean of 3 goals per game?", a:["8"], inp:true, l:3, f:"6 × 3 = 18 goals needed. They have 10, so they need 8." },
+    { q:"How many minutes are there between 10:35 and 13:10?", a:["155"], suf:"min", inp:true, l:3, f:"10:35 → 13:05 is 2 h 30 min = 150 min, plus 5 = 155." }
+  ]},
 
-// ── ROUTING ──────────────────────────────────────────
-function showScreen(id) {
-  ['screen-home','screen-quiz','screen-results','screen-admin'].forEach(s => {
-    document.getElementById(s).style.display = s === id ? 'block' : 'none';
+  { id:"syn", group:"study", emoji:"📘", ru:"Синонимы", en:"English Synonyms", color:"#16a085", syn:true,
+    questions:[
+    { w:"RAPID", a:["swift","heavy","quiet","rough"], l:1 },
+    { w:"BEGIN", a:["start","finish","borrow","wander"], l:1 },
+    { w:"ENORMOUS", a:["huge","narrow","gentle","tiny"], l:1 },
+    { w:"ANGRY", a:["furious","calm","sleepy","proud"], l:1 },
+    { w:"SHUT", a:["close","open","push","break"], l:1 },
+    { w:"GLAD", a:["happy","sorry","cross","lazy"], l:1 },
+    { w:"SILENT", a:["quiet","noisy","empty","bright"], l:1 },
+    { w:"FRIGHTENED", a:["scared","brave","bored","tired"], l:1 },
+    { w:"STRANGE", a:["odd","normal","kind","loud"], l:1 },
+    { w:"ANCIENT", a:["old","modern","broken","famous"], l:1 },
+    { w:"DIFFICULT", a:["hard","easy","soft","fast"], l:1 },
+    { w:"LOCATE", a:["find","lose","move","hide"], l:1 },
+    { w:"CORRECT", a:["right","wrong","early","empty"], l:1 },
+    { w:"WEALTHY", a:["rich","poor","healthy","clever"], l:1 },
+    { w:"ASSIST", a:["help","hinder","ask","watch"], l:1 },
+    { w:"CONCEAL", a:["hide","reveal","seal","collect"], l:2 },
+    { w:"FRAGILE", a:["delicate","sturdy","fragrant","heavy"], l:2 },
+    { w:"RELUCTANT", a:["unwilling","eager","relaxed","reliable"], l:2 },
+    { w:"VANISH", a:["disappear","appear","varnish","travel"], l:2 },
+    { w:"COURAGEOUS", a:["brave","cowardly","polite","curious"], l:2 },
+    { w:"ABUNDANT", a:["plentiful","scarce","absent","abandoned"], l:2 },
+    { w:"TRANQUIL", a:["peaceful","stormy","tropical","tiny"], l:2 },
+    { w:"DEMOLISH", a:["destroy","construct","decorate","deliver"], l:2 },
+    { w:"ELEGANT", a:["graceful","clumsy","enormous","elderly"], l:2 },
+    { w:"GENUINE", a:["real","fake","generous","gentle"], l:2 },
+    { w:"HAZARDOUS", a:["dangerous","safe","lucky","hasty"], l:2 },
+    { w:"OBSTINATE", a:["stubborn","flexible","obvious","cheerful"], l:2 },
+    { w:"FEEBLE", a:["weak","mighty","fearful","foolish"], l:2 },
+    { w:"VACANT", a:["empty","occupied","valuable","vast"], l:2 },
+    { w:"CONSUME", a:["eat","produce","consider","conclude"], l:2 },
+    { w:"INQUIRE", a:["ask","answer","inspire","ignore"], l:2 },
+    { w:"PERMIT", a:["allow","forbid","perform","persuade"], l:2 },
+    { w:"SUFFICIENT", a:["enough","lacking","sudden","efficient"], l:2 },
+    { w:"BARREN", a:["infertile","fertile","crowded","polished"], l:2 },
+    { w:"DREARY", a:["dull","cheerful","dreamy","drowsy"], l:2 },
+    { w:"CONFIDENT", a:["sure","doubtful","confused","careful"], l:2 },
+    { w:"EXHAUSTED", a:["tired","energetic","exhilarated","excited"], l:2 },
+    { w:"ACCURATE", a:["precise","wrong","active","accidental"], l:2 },
+    { w:"TIMID", a:["shy","bold","tidy","timely"], l:2 },
+    { w:"HUMID", a:["damp","dry","humble","chilly"], l:2 },
+    { w:"METICULOUS", a:["thorough","careless","generous","anxious"], l:3, f:"Watch out: 'careless' is the OPPOSITE (antonym)." },
+    { w:"BENEVOLENT", a:["kind","cruel","boastful","nervous"], l:3 },
+    { w:"CANDID", a:["frank","secretive","sweet","lazy"], l:3 },
+    { w:"DILIGENT", a:["hard-working","lazy","polite","dangerous"], l:3 },
+    { w:"OMINOUS", a:["threatening","promising","enormous","ordinary"], l:3 },
+    { w:"TENACIOUS", a:["determined","feeble","tender","tense"], l:3 },
+    { w:"FRUGAL", a:["thrifty","wasteful","fruitful","fragile"], l:3 },
+    { w:"ARDUOUS", a:["difficult","easy","eager","aromatic"], l:3 },
+    { w:"ERRONEOUS", a:["incorrect","accurate","enormous","nervous"], l:3 },
+    { w:"LETHARGIC", a:["sluggish","lively","logical","lengthy"], l:3 },
+    { w:"DESOLATE", a:["deserted","crowded","delighted","desperate"], l:3 },
+    { w:"IMPARTIAL", a:["fair","biased","incomplete","impatient"], l:3 },
+    { w:"PLACID", a:["calm","agitated","solid","proud"], l:3 },
+    { w:"VERSATILE", a:["adaptable","limited","verbal","vertical"], l:3 },
+    { w:"JUBILANT", a:["overjoyed","miserable","juvenile","jealous"], l:3 },
+    { w:"AUDACIOUS", a:["bold","timid","audible","average"], l:3 },
+    { w:"INDIGNANT", a:["outraged","pleased","ignorant","idle"], l:3 },
+    { w:"SCARCE", a:["rare","plentiful","scary","scared"], l:3 },
+    { w:"ELOQUENT", a:["well-spoken","tongue-tied","elegant","elderly"], l:3 },
+    { w:"MALICIOUS", a:["spiteful","kindly","delicious","majestic"], l:3 },
+    { w:"PROFOUND", a:["deep","shallow","proud","profitable"], l:3 },
+    { w:"CONCISE", a:["brief","lengthy","concrete","cautious"], l:3 }
+  ]},
+
+  { id:"geo", group:"fun", emoji:"🌍", ru:"География", en:"Geography", color:"#27ae60", questions:[
+    { q:"What is the capital of Canada?", r:"Столица Канады?", a:["Ottawa|Оттава","Toronto|Торонто","Vancouver|Ванкувер","Montreal|Монреаль"], l:1, img:{flag:"ca"} },
+    { q:"What is the capital of Australia?", r:"Столица Австралии?", a:["Canberra|Канберра","Sydney|Сидней","Melbourne|Мельбурн","Perth|Перт"], l:1, img:{flag:"au"}, f:"Canberra was built specially as the capital, as a compromise between Sydney and Melbourne." },
+    { q:"Which country does this flag belong to?", r:"Чей это флаг?", a:["Switzerland|Швейцария","Denmark|Дания","Austria|Австрия","Georgia|Грузия"], l:1, img:{flag:"ch"} },
+    { q:"What is the largest ocean on Earth?", r:"Самый большой океан на Земле?", a:["Pacific|Тихий","Atlantic|Атлантический","Indian|Индийский","Arctic|Северный Ледовитый"], l:1 },
+    { q:"What is the capital of Turkey?", r:"Столица Турции?", a:["Ankara|Анкара","Istanbul|Стамбул","Izmir|Измир","Antalya|Анталья"], l:1, img:{flag:"tr"}, f:"Istanbul is the biggest city, but Ankara is the capital." },
+    { q:"Which country is shaped like a boot?", r:"Какая страна по форме похожа на сапог?", a:["Italy|Италия","Spain|Испания","Greece|Греция","Portugal|Португалия"], l:1 },
+    { q:"Which country does this flag belong to?", r:"Чей это флаг?", a:["Canada|Канада","Peru|Перу","Austria|Австрия","Switzerland|Швейцария"], l:1, img:{flag:"ca"} },
+    { q:"Mount Fuji is in which country?", r:"В какой стране находится гора Фудзи?", a:["Japan|Япония","China|Китай","South Korea|Южная Корея","Nepal|Непал"], l:1 },
+    { q:"What is the capital of Egypt?", r:"Столица Египта?", a:["Cairo|Каир","Alexandria|Александрия","Luxor|Луксор","Tunis|Тунис"], l:1, img:{flag:"eg"} },
+    { q:"What is the capital of Brazil?", r:"Столица Бразилии?", a:["Brasília|Бразилиа","Rio de Janeiro|Рио-де-Жанейро","São Paulo|Сан-Паулу","Salvador|Салвадор"], l:2, img:{flag:"br"} },
+    { q:"What is the longest river in Europe?", r:"Самая длинная река Европы?", a:["Volga|Волга","Danube|Дунай","Rhine|Рейн","Dnieper|Днепр"], l:2, f:"The Volga is about 3,530 km long and flows into the Caspian Sea." },
+    { q:"Mount Kilimanjaro, Africa's highest mountain, is in which country?", r:"В какой стране Килиманджаро?", a:["Tanzania|Танзания","Kenya|Кения","Uganda|Уганда","Ethiopia|Эфиопия"], l:2 },
+    { q:"Which country does this flag belong to?", r:"Чей это флаг?", a:["Nigeria|Нигерия","Ireland|Ирландия","Pakistan|Пакистан","Saudi Arabia|Саудовская Аравия"], l:2, img:{flag:"ng"} },
+    { q:"What is the capital of New Zealand?", r:"Столица Новой Зеландии?", a:["Wellington|Веллингтон","Auckland|Окленд","Christchurch|Крайстчерч","Sydney|Сидней"], l:2, img:{flag:"nz"} },
+    { q:"Mount Everest is on the border of Nepal and which other country?", r:"Эверест на границе Непала и какой страны?", a:["China|Китай","India|Индия","Bhutan|Бутан","Pakistan|Пакистан"], l:2 },
+    { q:"Which country has the most people in the world?", r:"В какой стране больше всего людей?", a:["India|Индия","China|Китай","USA|США","Indonesia|Индонезия"], l:2, f:"India overtook China in 2023." },
+    { q:"Which is the largest country in the world by area?", r:"Самая большая страна по площади?", a:["Russia|Россия","Canada|Канада","China|Китай","USA|США"], l:2 },
+    { q:"What is the capital of Scotland?", r:"Столица Шотландии?", a:["Edinburgh|Эдинбург","Glasgow|Глазго","Aberdeen|Абердин","Dundee|Данди"], l:2 },
+    { q:"What is the capital of Wales?", r:"Столица Уэльса?", a:["Cardiff|Кардифф","Swansea|Суонси","Newport|Ньюпорт","Bangor|Бангор"], l:2 },
+    { q:"What is the longest river in the United Kingdom?", r:"Самая длинная река Великобритании?", a:["Severn|Северн","Thames|Темза","Trent|Трент","Tyne|Тайн"], l:2, f:"The Severn (about 354 km) is slightly longer than the Thames." },
+    { q:"What is the highest mountain in the United Kingdom?", r:"Самая высокая гора Великобритании?", a:["Ben Nevis|Бен-Невис","Snowdon|Сноудон","Scafell Pike|Скофелл-Пайк","Helvellyn|Хелвеллин"], l:2, f:"Ben Nevis in Scotland is 1,345 m high." },
+    { q:"Which country does this flag belong to?", r:"Чей это флаг?", a:["South Korea|Южная Корея","Japan|Япония","China|Китай","Taiwan|Тайвань"], l:2, img:{flag:"kr"} },
+    { q:"What is the capital of Morocco?", r:"Столица Марокко?", a:["Rabat|Рабат","Casablanca|Касабланка","Marrakesh|Марракеш","Fez|Фес"], l:2, img:{flag:"ma"} },
+    { q:"What is the capital of Switzerland?", r:"Столица Швейцарии?", a:["Bern|Берн","Zurich|Цюрих","Geneva|Женева","Basel|Базель"], l:2, img:{flag:"ch"} },
+    { q:"Which desert covers much of North Africa?", r:"Какая пустыня покрывает большую часть Северной Африки?", a:["Sahara|Сахара","Gobi|Гоби","Kalahari|Калахари","Atacama|Атакама"], l:2 },
+    { q:"What is the smallest country in the world?", r:"Самая маленькая страна в мире?", a:["Vatican City|Ватикан","Monaco|Монако","San Marino|Сан-Марино","Liechtenstein|Лихтенштейн"], l:2 },
+    { q:"The city of Istanbul lies on which two continents?", r:"На каких двух континентах лежит Стамбул?", a:["Europe and Asia|Европа и Азия","Europe and Africa|Европа и Африка","Asia and Africa|Азия и Африка","Only Asia|Только Азия"], l:2 },
+    { q:"What is the largest island in the world?", r:"Самый большой остров в мире?", a:["Greenland|Гренландия","Borneo|Борнео","Madagascar|Мадагаскар","Great Britain|Великобритания"], l:2, f:"Australia is bigger, but it counts as a continent." },
+    { q:"What is the capital of Argentina?", r:"Столица Аргентины?", a:["Buenos Aires|Буэнос-Айрес","Montevideo|Монтевидео","Santiago|Сантьяго","Lima|Лима"], l:2, img:{flag:"ar"} },
+    { q:"Which ocean lies between Africa and Australia?", r:"Какой океан между Африкой и Австралией?", a:["Indian|Индийский","Pacific|Тихий","Atlantic|Атлантический","Southern|Южный"], l:2 },
+    { q:"What is the capital of Kazakhstan?", r:"Столица Казахстана?", a:["Astana|Астана","Almaty|Алматы","Tashkent|Ташкент","Bishkek|Бишкек"], l:3, img:{flag:"kz"} },
+    { q:"What is the largest lake in Africa?", r:"Самое большое озеро Африки?", a:["Lake Victoria|Виктория","Lake Tanganyika|Танганьика","Lake Malawi|Малави","Lake Chad|Чад"], l:3 },
+    { q:"What is the capital of Vietnam?", r:"Столица Вьетнама?", a:["Hanoi|Ханой","Ho Chi Minh City|Хошимин","Da Nang|Дананг","Bangkok|Бангкок"], l:3, img:{flag:"vn"} },
+    { q:"Which country does this flag belong to?", r:"Чей это флаг?", a:["Bhutan|Бутан","Nepal|Непал","Sri Lanka|Шри-Ланка","Mongolia|Монголия"], l:3, img:{flag:"bt"}, f:"Bhutan's flag shows a white thunder dragon." },
+    { q:"What is the capital of Nigeria?", r:"Столица Нигерии?", a:["Abuja|Абуджа","Lagos|Лагос","Kano|Кано","Accra|Аккра"], l:3, img:{flag:"ng"}, f:"Lagos is the biggest city; Abuja became the capital in 1991." },
+    { q:"The Andes mountains run along which side of South America?", r:"Вдоль какой стороны Южной Америки тянутся Анды?", a:["West|Запад","East|Восток","North|Север","Through the middle|Через центр"], l:3 },
+    { q:"Which strait separates Spain from Morocco?", r:"Какой пролив отделяет Испанию от Марокко?", a:["Strait of Gibraltar|Гибралтарский","Bosphorus|Босфор","Strait of Dover|Дуврский","Strait of Hormuz|Ормузский"], l:3 },
+    { q:"What is the capital of Pakistan?", r:"Столица Пакистана?", a:["Islamabad|Исламабад","Karachi|Карачи","Lahore|Лахор","Kabul|Кабул"], l:3, img:{flag:"pk"} },
+    { q:"The equator passes through which of these countries?", r:"Через какую из этих стран проходит экватор?", a:["Kenya|Кения","Egypt|Египет","Morocco|Марокко","South Africa|ЮАР"], l:3 },
+    { q:"Which country does this flag belong to?", r:"Чей это флаг?", a:["Kazakhstan|Казахстан","Uzbekistan|Узбекистан","Kyrgyzstan|Киргизия","Ukraine|Украина"], l:3, img:{flag:"kz"} }
+  ]},
+
+  { id:"crests", group:"fun", emoji:"🛡️", ru:"Эмблемы", en:"Club Crests", color:"#c0392b", needImg:true, crest:true, questions:[
+    { q:"Which club's crest is this?", r:"Чья это эмблема?", a:["Real Madrid","Atlético Madrid","Barcelona","Valencia"], l:1, img:{w:"Real Madrid CF"} },
+    { q:"Which club's crest is this?", r:"Чья это эмблема?", a:["Juventus","Inter Milan","AC Milan","Roma"], l:1, img:{w:"Juventus FC"} },
+    { q:"Which club's crest is this?", r:"Чья это эмблема?", a:["Tottenham Hotspur","Arsenal","Chelsea","West Ham"], l:1, img:{w:"Tottenham Hotspur F.C."} },
+    { q:"What is this club's nickname?", r:"Какое прозвище у этого клуба?", a:["The Gunners|Канониры","The Blues|Синие","The Reds|Красные","The Hammers|Молотобойцы"], l:1, img:{w:"Arsenal F.C."} },
+    { q:"What is this club's nickname?", r:"Какое прозвище у этого клуба?", a:["The Red Devils|Красные дьяволы","The Citizens|Горожане","The Toffees|Ирисочники","The Magpies|Сороки"], l:1, img:{w:"Manchester United F.C."} },
+    { q:"Which city is this club from?", r:"Из какого города этот клуб?", a:["London|Лондон","Manchester|Манчестер","Liverpool|Ливерпуль","Birmingham|Бирмингем"], l:1, img:{w:"Chelsea F.C."} },
+    { q:"What is this club's home stadium?", r:"Как называется стадион этого клуба?", a:["Anfield","Goodison Park","Old Trafford","Villa Park"], l:1, img:{w:"Liverpool F.C."} },
+    { q:"Which country is this club from?", r:"Из какой страны этот клуб?", a:["Spain|Испания","Portugal|Португалия","Italy|Италия","France|Франция"], l:1, img:{w:"FC Barcelona"} },
+    { q:"Which city is this club from?", r:"Из какого города этот клуб?", a:["Munich|Мюнхен","Berlin|Берлин","Dortmund|Дортмунд","Hamburg|Гамбург"], l:1, img:{w:"FC Bayern Munich"} },
+    { q:"What is this club's nickname?", r:"Какое прозвище у этого клуба?", a:["The Citizens|Горожане","The Red Devils|Красные дьяволы","The Saints|Святые","The Gunners|Канониры"], l:1, img:{w:"Manchester City F.C."} },
+    { q:"Which club's crest is this?", r:"Чья это эмблема?", a:["Atlético Madrid","Real Madrid","Sevilla","Real Betis"], l:2, img:{w:"Atlético Madrid"} },
+    { q:"Which club's crest is this?", r:"Чья это эмблема?", a:["Inter Milan","AC Milan","Napoli","Lazio"], l:2, img:{w:"Inter Milan"} },
+    { q:"Which club's crest is this?", r:"Чья это эмблема?", a:["AC Milan","Inter Milan","Juventus","Roma"], l:2, img:{w:"AC Milan"} },
+    { q:"Which city is this club from?", r:"Из какого города этот клуб?", a:["Naples|Неаполь","Rome|Рим","Turin|Турин","Milan|Милан"], l:2, img:{w:"SSC Napoli"} },
+    { q:"Which club's crest is this?", r:"Чья это эмблема?", a:["Roma","Lazio","Fiorentina","Napoli"], l:2, img:{w:"AS Roma"}, f:"The she-wolf feeding Romulus and Remus — the legend of how Rome was founded." },
+    { q:"Which club's crest is this?", r:"Чья это эмблема?", a:["Wolverhampton Wanderers","Leicester City","Derby County","Huddersfield Town"], l:2, img:{w:"Wolverhampton Wanderers F.C."} },
+    { q:"What is this club's nickname?", r:"Какое прозвище у этого клуба?", a:["The Hammers|Молотобойцы","The Toffees|Ирисочники","The Saints|Святые","The Foxes|Лисы"], l:2, img:{w:"West Ham United F.C."} },
+    { q:"What is this club's nickname?", r:"Какое прозвище у этого клуба?", a:["The Toffees|Ирисочники","The Magpies|Сороки","The Canaries|Канарейки","The Hornets|Шершни"], l:2, img:{w:"Everton F.C."} },
+    { q:"What is this club's nickname?", r:"Какое прозвище у этого клуба?", a:["The Magpies|Сороки","The Toffees|Ирисочники","The Villans|Злодеи","The Eagles|Орлы"], l:2, img:{w:"Newcastle United F.C."} },
+    { q:"Which city is this club from?", r:"Из какого города этот клуб?", a:["Birmingham|Бирмингем","Manchester|Манчестер","Leeds|Лидс","Bristol|Бристоль"], l:2, img:{w:"Aston Villa F.C."} },
+    { q:"What is this club's nickname?", r:"Какое прозвище у этого клуба?", a:["The Eagles|Орлы","The Seagulls|Чайки","The Hammers|Молотобойцы","The Owls|Совы"], l:2, img:{w:"Crystal Palace F.C."} },
+    { q:"What is this club's nickname?", r:"Какое прозвище у этого клуба?", a:["The Seagulls|Чайки","The Eagles|Орлы","The Saints|Святые","The Robins|Малиновки"], l:2, img:{w:"Brighton & Hove Albion F.C."} },
+    { q:"What colour are this club's home shirts?", r:"Какого цвета домашняя форма этого клуба?", a:["White|Белый","Red|Красный","Blue|Синий","Yellow|Жёлтый"], l:2, img:{w:"Leeds United F.C."} },
+    { q:"What are this club's colours?", r:"Какие цвета у этого клуба?", a:["Yellow and black|Жёлтый и чёрный","Red and white|Красный и белый","Blue and white|Синий и белый","Green and white|Зелёный и белый"], l:2, img:{w:"Borussia Dortmund"} },
+    { q:"Which city is this club from?", r:"Из какого города этот клуб?", a:["Paris|Париж","Lyon|Лион","Marseille|Марсель","Lille|Лилль"], l:2, img:{w:"Paris Saint-Germain FC"} },
+    { q:"Which city is this club from?", r:"Из какого города этот клуб?", a:["Glasgow|Глазго","Edinburgh|Эдинбург","Aberdeen|Абердин","Dundee|Данди"], l:2, img:{w:"Celtic F.C."} },
+    { q:"Who are this club's biggest rivals? (the 'Old Firm')", r:"Кто главный соперник этого клуба?", a:["Celtic","Hearts","Hibernian","Aberdeen"], l:2, img:{w:"Rangers F.C."} },
+    { q:"Which country is this club from?", r:"Из какой страны этот клуб?", a:["Netherlands|Нидерланды","Belgium|Бельгия","Denmark|Дания","Germany|Германия"], l:2, img:{w:"AFC Ajax"} },
+    { q:"Which city is this club from?", r:"Из какого города этот клуб?", a:["Lisbon|Лиссабон","Porto|Порту","Madrid|Мадрид","Seville|Севилья"], l:2, img:{w:"S.L. Benfica"} },
+    { q:"Which club's crest is this?", r:"Чья это эмблема?", a:["FC Porto","Benfica","Sporting CP","Braga"], l:2, img:{w:"FC Porto"} },
+    { q:"Which club's crest is this?", r:"Чья это эмблема?", a:["Athletic Bilbao","Atlético Madrid","Real Sociedad","Valencia"], l:3, img:{w:"Athletic Bilbao"} },
+    { q:"Which club's crest is this?", r:"Чья это эмблема?", a:["Sevilla","Real Betis","Valencia","Villarreal"], l:3, img:{w:"Sevilla FC"} },
+    { q:"Which club's crest is this?", r:"Чья это эмблема?", a:["Valencia","Villarreal","Sevilla","Getafe"], l:3, img:{w:"Valencia CF"}, f:"The bat on Valencia's crest comes from the city's coat of arms." },
+    { q:"Which country is this club from?", r:"Из какой страны этот клуб?", a:["Turkey|Турция","Greece|Греция","Portugal|Португалия","Croatia|Хорватия"], l:3, img:{w:"Galatasaray S.K."} },
+    { q:"Which country is this club from?", r:"Из какой страны этот клуб?", a:["Argentina|Аргентина","Brazil|Бразилия","Uruguay|Уругвай","Chile|Чили"], l:3, img:{w:"Boca Juniors"}, f:"Boca Juniors is the club where Diego Maradona became a hero." },
+    { q:"Which superstar plays for this club?", r:"Какая суперзвезда играет за этот клуб?", a:["Lionel Messi","Cristiano Ronaldo","Neymar","Luka Modrić"], l:3, img:{w:"Inter Miami CF"} },
+    { q:"Which superstar plays for this club?", r:"Какая суперзвезда играет за этот клуб?", a:["Cristiano Ronaldo","Lionel Messi","Neymar","Kylian Mbappé"], l:3, img:{w:"Al Nassr FC"} },
+    { q:"Which city is this club from?", r:"Из какого города этот клуб?", a:["Rotterdam|Роттердам","Amsterdam|Амстердам","Eindhoven|Эйндховен","Utrecht|Утрехт"], l:3, img:{w:"Feyenoord"} },
+    { q:"Which city is this club from?", r:"Из какого города этот клуб?", a:["Eindhoven|Эйндховен","Rotterdam|Роттердам","Amsterdam|Амстердам","The Hague|Гаага"], l:3, img:{w:"PSV Eindhoven"} },
+    { q:"This club was founded by workers of which company?", r:"Работники какой компании основали этот клуб?", a:["Bayer","BMW","Adidas","Volkswagen"], l:3, img:{w:"Bayer 04 Leverkusen"}, f:"Bayer is a medicine company. Volkswagen is the company behind Wolfsburg!" },
+    { q:"Which country is this club from?", r:"Из какой страны этот клуб?", a:["France|Франция","Belgium|Бельгия","Switzerland|Швейцария","Italy|Италия"], l:3, img:{w:"Olympique Lyonnais"} },
+    { q:"Which city is this club from?", r:"Из какого города этот клуб?", a:["Lisbon|Лиссабон","Porto|Порту","Braga|Брага","Faro|Фару"], l:3, img:{w:"Sporting CP"}, f:"Cristiano Ronaldo started his career at Sporting." },
+    { q:"How many European Cups has this club won?", r:"Сколько Кубков европейских чемпионов выиграл этот клуб?", a:["2","0","1","3"], l:3, img:{w:"Nottingham Forest F.C."}, f:"Nottingham Forest won the European Cup in 1979 and 1980 under Brian Clough." },
+    { q:"Which country is this club from?", r:"Из какой страны этот клуб?", a:["Germany|Германия","Austria|Австрия","Switzerland|Швейцария","Netherlands|Нидерланды"], l:3, img:{w:"RB Leipzig"} },
+    { q:"Which city is this club from?", r:"Из какого города этот клуб?", a:["Marseille|Марсель","Lyon|Лион","Nice|Ницца","Paris|Париж"], l:3, img:{w:"Olympique de Marseille"} }
+  ]},
+
+  { id:"stadiums", group:"fun", emoji:"🏟️", ru:"Стадионы", en:"Stadiums", color:"#e67e22", needImg:true, photo:true, questions:[
+    { q:"Whose home ground is this?", r:"Чей это домашний стадион?", a:["Manchester United","Manchester City","Liverpool","Everton"], l:1, img:{w:"Old Trafford"} },
+    { q:"Whose home ground is this?", r:"Чей это домашний стадион?", a:["Liverpool","Everton","Manchester United","Chelsea"], l:1, img:{w:"Anfield"} },
+    { q:"This is Camp Nou. Which city is it in?", r:"Это Камп Ноу. В каком он городе?", a:["Barcelona|Барселона","Madrid|Мадрид","Valencia|Валенсия","Seville|Севилья"], l:1, img:{w:"Camp Nou"} },
+    { q:"Whose home ground is this?", r:"Чей это домашний стадион?", a:["Bayern Munich","Borussia Dortmund","Bayer Leverkusen","RB Leipzig"], l:1, img:{w:"Allianz Arena"}, f:"The Allianz Arena's outside can light up in red for Bayern." },
+    { q:"Which stadium is this?", r:"Что это за стадион?", a:["Wembley","Emirates Stadium","Stamford Bridge","Villa Park"], l:1, img:{w:"Wembley Stadium"}, f:"Wembley is England's national stadium, with its famous arch." },
+    { q:"Whose home ground is this?", r:"Чей это домашний стадион?", a:["Manchester City","Manchester United","Chelsea","Tottenham"], l:1, img:{w:"City of Manchester Stadium"}, f:"It is called the Etihad Stadium." },
+    { q:"Whose home ground is this?", r:"Чей это домашний стадион?", a:["Arsenal","Tottenham","Chelsea","West Ham"], l:1, img:{c:"London Emirates Stadium arsenal.jpg"}, f:"The Emirates Stadium, Arsenal's home since 2006." },
+    { q:"Whose home ground is this?", r:"Чей это домашний стадион?", a:["Chelsea","Arsenal","Fulham","Crystal Palace"], l:1, img:{c:"London Stamford Bridge.jpg"}, f:"Stamford Bridge, Chelsea's home since 1905." },
+    { q:"Whose home ground is this?", r:"Чей это домашний стадион?", a:["Real Madrid","Atlético Madrid","Barcelona","Sevilla"], l:1, img:{c:"Estadio Santiago Bernabéu - 01.jpg"}, f:"The Santiago Bernabéu." },
+    { q:"What is this stadium's famous nickname?", r:"Как называют этот стадион?", a:["The Theatre of Dreams|Театр мечты","The Home of Football|Дом футбола","The Cathedral|Собор","The Fortress|Крепость"], l:2, img:{w:"Old Trafford"}, f:"Bobby Charlton called Old Trafford 'The Theatre of Dreams'." },
+    { q:"This stadium was built for the 2012 Olympics. Which city is it in?", r:"Этот стадион построен к Олимпиаде 2012. В каком он городе?", a:["London|Лондон","Manchester|Манчестер","Birmingham|Бирмингем","Glasgow|Глазго"], l:1, img:{w:"London Stadium"}, f:"Today it is West Ham's home ground." },
+    { q:"Whose home ground is this?", r:"Чей это домашний стадион?", a:["Newcastle United","Sunderland","Leeds United","Middlesbrough"], l:2, img:{w:"St James' Park"} },
+    { q:"Whose home ground is this?", r:"Чей это домашний стадион?", a:["Tottenham Hotspur","Arsenal","West Ham","Chelsea"], l:2, img:{w:"Tottenham Hotspur Stadium"} },
+    { q:"Whose home ground is this?", r:"Чей это домашний стадион?", a:["Aston Villa","Birmingham City","Wolves","Leicester City"], l:2, img:{w:"Villa Park"} },
+    { q:"Whose home ground is this?", r:"Чей это домашний стадион?", a:["West Ham United","Tottenham","Arsenal","Crystal Palace"], l:2, img:{w:"London Stadium"}, f:"The London Stadium was built for the 2012 Olympics." },
+    { q:"Whose home ground is this?", r:"Чей это домашний стадион?", a:["Borussia Dortmund","Bayern Munich","Schalke 04","Bayer Leverkusen"], l:2, img:{w:"Westfalenstadion"}, f:"Its south stand, the 'Yellow Wall', holds about 25,000 standing fans." },
+    { q:"This is San Siro. Which city is it in?", r:"Это Сан-Сиро. В каком он городе?", a:["Milan|Милан","Rome|Рим","Turin|Турин","Naples|Неаполь"], l:2, img:{w:"San Siro"}, f:"Both AC Milan and Inter Milan play here." },
+    { q:"Whose home ground is this?", r:"Чей это домашний стадион?", a:["Paris Saint-Germain","Marseille","Lyon","Monaco"], l:2, img:{w:"Parc des Princes"} },
+    { q:"This is the Maracanã. Which city is it in?", r:"Это Маракана. В каком он городе?", a:["Rio de Janeiro|Рио-де-Жанейро","São Paulo|Сан-Паулу","Buenos Aires|Буэнос-Айрес","Brasília|Бразилиа"], l:2, img:{w:"Maracanã Stadium"} },
+    { q:"Whose home ground is this?", r:"Чей это домашний стадион?", a:["Celtic","Rangers","Aberdeen","Hearts"], l:2, img:{w:"Celtic Park"} },
+    { q:"Whose home ground is this?", r:"Чей это домашний стадион?", a:["Leeds United","Sheffield United","Newcastle United","Burnley"], l:2, img:{w:"Elland Road"} },
+    { q:"This new stadium opened in 2025. Whose is it?", r:"Этот стадион открылся в 2025 году. Чей он?", a:["Everton","Liverpool","Newcastle","Brighton"], l:2, img:{w:"Everton Stadium"}, f:"Everton moved from Goodison Park to their new stadium by the River Mersey." },
+    { q:"Whose home ground is this?", r:"Чей это домашний стадион?", a:["Ajax","PSV Eindhoven","Feyenoord","Club Brugge"], l:2, img:{w:"Johan Cruyff Arena"} },
+    { q:"This is the Estadio Azteca. Which city is it in?", r:"Это стадион «Ацтека». В каком он городе?", a:["Mexico City|Мехико","Guadalajara|Гвадалахара","Monterrey|Монтеррей","Bogotá|Богота"], l:2, img:{w:"Estadio Azteca"}, f:"It hosted World Cup finals in 1970 and 1986, and the opening match of the 2026 World Cup." },
+    { q:"In July 2026 this stadium near New York hosted which match?", r:"Какой матч прошёл на этом стадионе в июле 2026?", a:["The World Cup final|Финал ЧМ","The Champions League final|Финал ЛЧ","The Euro final|Финал Евро","The Copa América final|Финал Кубка Америки"], l:2, img:{w:"MetLife Stadium"}, f:"Spain beat Argentina in the 2026 World Cup final." },
+    { q:"Which city is this stadium in?", r:"В каком городе этот стадион?", a:["Berlin|Берлин","Munich|Мюнхен","Hamburg|Гамбург","Frankfurt|Франкфурт"], l:2, img:{c:"Olympiastadion Berlin (Luftbild).jpg"}, f:"Berlin's Olympiastadion hosted the 2006 World Cup final and the Euro 2024 final." },
+    { q:"This is the Stade de France. Which country's national stadium is it?", r:"Национальный стадион какой страны?", a:["France|Франция","Belgium|Бельгия","Switzerland|Швейцария","Spain|Испания"], l:2, img:{w:"Stade de France"} },
+    { q:"What is the famous stand at this stadium called?", r:"Как называется знаменитая трибуна этого стадиона?", a:["The Kop","The Stretford End","The Yellow Wall","The Holte End"], l:2, img:{w:"Anfield"} },
+    { q:"Whose home ground is this?", r:"Чей это домашний стадион?", a:["Benfica","FC Porto","Sporting CP","Braga"], l:3, img:{w:"Estádio da Luz"}, f:"The Estádio da Luz — 'Stadium of Light' — in Lisbon." },
+    { q:"Whose home ground is this?", r:"Чей это домашний стадион?", a:["FC Porto","Benfica","Sporting CP","Braga"], l:3, img:{w:"Estádio do Dragão"}, f:"The Estádio do Dragão — 'Dragon Stadium'." },
+    { q:"This stadium is called La Bombonera. Whose home is it?", r:"Это «Ла Бомбонера». Чей это стадион?", a:["Boca Juniors","River Plate","Racing Club","Independiente"], l:3, img:{w:"La Bombonera"}, f:"'Bombonera' means 'chocolate box' because of its shape." },
+    { q:"Which World Cup final was played at this stadium?", r:"Какой финал ЧМ прошёл на этом стадионе?", a:["2022","2018","2014","2026"], l:3, img:{c:"Aerial view of Lusail Stadium during the daytime.png"}, f:"Lusail Stadium in Qatar — Argentina beat France on penalties." },
+    { q:"Whose home ground is this?", r:"Чей это домашний стадион?", a:["Juventus","AC Milan","Torino","Inter Milan"], l:3, img:{w:"Juventus Stadium"} },
+    { q:"This is the Stadio Olimpico. Which city is it in?", r:"Это «Стадио Олимпико». В каком он городе?", a:["Rome|Рим","Milan|Милан","Turin|Турин","Florence|Флоренция"], l:3, img:{w:"Stadio Olimpico"}, f:"Both Roma and Lazio play here." },
+    { q:"Whose home ground is this?", r:"Чей это домашний стадион?", a:["Atlético Madrid","Real Madrid","Valencia","Real Betis"], l:3, img:{w:"Metropolitano Stadium"} },
+    { q:"This is Hampden Park. Which country's national stadium is it?", r:"Национальный стадион какой страны?", a:["Scotland|Шотландия","Wales|Уэльс","Ireland|Ирландия","England|Англия"], l:3, img:{w:"Hampden Park"} },
+    { q:"Which city is this stadium in?", r:"В каком городе этот стадион?", a:["Cardiff|Кардифф","Swansea|Суонси","Dublin|Дублин","Belfast|Белфаст"], l:3, img:{w:"Principality Stadium"} },
+    { q:"About how many fans can Wembley hold?", r:"Сколько примерно зрителей вмещает Уэмбли?", a:["90,000","60,000","75,000","120,000"], l:3, img:{w:"Wembley Stadium"}, f:"Wembley is the biggest stadium in the UK." },
+    { q:"This stadium is the largest football stadium in Europe. Which one is it?", r:"Это самый большой футбольный стадион Европы. Какой?", a:["Camp Nou","Wembley","Santiago Bernabéu","Signal Iduna Park"], l:3, img:{w:"Camp Nou"} },
+    { q:"What is the famous stand at this stadium called?", r:"Как называется знаменитая трибуна этого стадиона?", a:["The Stretford End","The Kop","The Holte End","The Shed End"], l:3, img:{w:"Old Trafford"} }
+  ]},
+
+  { id:"players", group:"fun", emoji:"⚽", ru:"Футболисты", en:"Players", color:"#d4a017", questions:[
+    { q:"Which Norwegian striker scored a record 36 Premier League goals in his first season (2022/23)?", r:"Какой норвежский нападающий забил рекордные 36 голов в первом сезоне АПЛ?", a:["Erling Haaland","Harry Kane","Mohamed Salah","Kylian Mbappé"], l:1, rev:{w:"Erling Haaland"} },
+    { q:"Which French forward won the World Cup aged 19 in 2018 and scored a hat-trick in the 2022 final?", r:"Какой француз выиграл ЧМ в 19 лет и сделал хет-трик в финале 2022?", a:["Kylian Mbappé","Antoine Griezmann","Ousmane Dembélé","Olivier Giroud"], l:1, rev:{w:"Kylian Mbappé"} },
+    { q:"Which Argentine has won a record number of Ballon d'Or awards and captained his country to the 2022 World Cup?", r:"Какой аргентинец — рекордсмен по «Золотым мячам» и капитан чемпионов мира 2022?", a:["Lionel Messi","Diego Maradona","Ángel Di María","Sergio Agüero"], l:1, rev:{w:"Lionel Messi"} },
+    { q:"Which Portuguese star has scored the most international goals in men's football history?", r:"Какой португалец забил больше всех голов за сборную в истории?", a:["Cristiano Ronaldo","Luís Figo","Bruno Fernandes","Eusébio"], l:1, rev:{w:"Cristiano Ronaldo"} },
+    { q:"England's captain and all-time top scorer won the 2026 Ballon d'Or playing for Bayern Munich. Who is he?", r:"Капитан сборной Англии получил «Золотой мяч» 2026, играя за «Баварию». Кто он?", a:["Harry Kane","Jude Bellingham","Bukayo Saka","Phil Foden"], l:1, rev:{w:"Harry Kane"}, f:"Kane scored 73 goals in the 2025/26 season." },
+    { q:"Which Portuguese midfielder is the captain of Manchester United?", r:"Какой португальский полузащитник — капитан «Манчестер Юнайтед»?", a:["Bruno Fernandes","Bernardo Silva","João Félix","Rúben Dias"], l:1, rev:{w:"Bruno Fernandes"} },
+    { q:"Which Egyptian forward is known as 'The Egyptian King' at Liverpool?", r:"Кого в «Ливерпуле» называют «Египетским королём»?", a:["Mohamed Salah","Sadio Mané","Riyad Mahrez","Omar Marmoush"], l:1, rev:{w:"Mohamed Salah"} },
+    { q:"Which Brazilian is the only player to win 3 World Cups?", r:"Какой бразилец — единственный трёхкратный чемпион мира?", a:["Pelé","Ronaldo","Ronaldinho","Neymar"], l:1, rev:{w:"Pelé"}, f:"Pelé won in 1958, 1962 and 1970." },
+    { q:"Which Argentine scored both the 'Hand of God' goal and the 'Goal of the Century' against England in 1986?", r:"Какой аргентинец забил «Рукой Бога» и «Гол века» Англии в 1986?", a:["Diego Maradona","Lionel Messi","Gabriel Batistuta","Mario Kempes"], l:1, rev:{c:"Maradona-Mundial 86 con la copa.JPG"} },
+    { q:"Which Man United number 7 scored from the halfway line against Wimbledon in 1996?", r:"Какой «семёрка» МЮ забил Уимблдону с центра поля в 1996?", a:["David Beckham","Ryan Giggs","Eric Cantona","Paul Scholes"], l:1, rev:{w:"David Beckham"} },
+    { q:"Who is Manchester United's all-time top goalscorer, with 253 goals?", r:"Кто лучший бомбардир в истории МЮ (253 гола)?", a:["Wayne Rooney","Bobby Charlton","Denis Law","Cristiano Ronaldo"], l:1, rev:{w:"Wayne Rooney"} },
+    { q:"Which English midfielder joined Real Madrid from Dortmund in 2023? His old club Birmingham retired his number 22.", r:"Какой англичанин перешёл из «Дортмунда» в «Реал» в 2023? «Бирмингем» навсегда закрепил за ним номер 22.", a:["Jude Bellingham","Declan Rice","Phil Foden","Mason Mount"], l:2, rev:{w:"Jude Bellingham"} },
+    { q:"Which Barcelona winger became the youngest player ever to score at a European Championship, aged 16, in 2024?", r:"Какой вингер «Барселоны» стал самым юным автором гола на Евро (16 лет)?", a:["Lamine Yamal","Pedri","Gavi","Nico Williams"], l:2, rev:{w:"Lamine Yamal"} },
+    { q:"Which Arsenal winger came through the club's Hale End academy and plays for England?", r:"Какой вингер «Арсенала» — воспитанник академии клуба и игрок сборной Англии?", a:["Bukayo Saka","Gabriel Martinelli","Marcus Rashford","Jarrod Bowen"], l:2, rev:{w:"Bukayo Saka"} },
+    { q:"Which Belgian playmaker won 6 Premier League titles with Man City, then joined Napoli in 2025?", r:"Какой бельгиец выиграл 6 титулов АПЛ с «Сити» и в 2025 перешёл в «Наполи»?", a:["Kevin De Bruyne","Eden Hazard","Romelu Lukaku","Jérémy Doku"], l:2, rev:{w:"Kevin De Bruyne"} },
+    { q:"Which Dutch centre-back is Liverpool's captain?", r:"Какой нидерландский защитник — капитан «Ливерпуля»?", a:["Virgil van Dijk","Matthijs de Ligt","Frenkie de Jong","Nathan Aké"], l:2, rev:{w:"Virgil van Dijk"} },
+    { q:"Which Spanish midfielder won the 2024 Ballon d'Or and was named best player of the 2026 World Cup?", r:"Какой испанец получил «Золотой мяч» 2024 и стал лучшим игроком ЧМ‑2026?", a:["Rodri","Pedri","Lamine Yamal","Dani Olmo"], l:2, rev:{w:"Rodri (footballer, born 1996)"} },
+    { q:"Which Brazilian winger scored the only goal of the 2022 Champions League final for Real Madrid against Liverpool?", r:"Какой бразилец забил единственный гол в финале ЛЧ 2022 за «Реал»?", a:["Vinícius Júnior","Rodrygo","Casemiro","Neymar"], l:2, rev:{w:"Vinícius Júnior"} },
+    { q:"Which Croatian midfielder won the 2018 Ballon d'Or, ending ten years of Messi and Ronaldo winning it?", r:"Какой хорват получил «Золотой мяч» 2018, прервав 10-летнюю серию Месси и Роналду?", a:["Luka Modrić","Ivan Rakitić","Mateo Kovačić","Mario Mandžukić"], l:2, rev:{w:"Luka Modrić"} },
+    { q:"Which Polish striker once scored 5 goals in 9 minutes for Bayern against Wolfsburg?", r:"Какой поляк забил 5 голов за 9 минут за «Баварию»?", a:["Robert Lewandowski","Arkadiusz Milik","Jakub Błaszczykowski","Wojciech Szczęsny"], l:2, rev:{w:"Robert Lewandowski"} },
+    { q:"Which English Chelsea star is nicknamed 'Cold Palmer'?", r:"Какого игрока «Челси» прозвали «Cold Palmer»?", a:["Cole Palmer","Conor Gallagher","Reece James","Noni Madueke"], l:2, rev:{w:"Cole Palmer"} },
+    { q:"Which Brazilian striker, 'R9', scored both goals in the 2002 World Cup final?", r:"Какой бразилец «R9» забил оба гола в финале ЧМ‑2002?", a:["Ronaldo","Ronaldinho","Rivaldo","Romário"], l:2, rev:{w:"Ronaldo (Brazilian footballer)"} },
+    { q:"Which Dutch legend gave his name to a famous turn and invented 'Total Football'?", r:"Какой голландец дал имя знаменитому финту и придумал «тотальный футбол»?", a:["Johan Cruyff","Marco van Basten","Ruud Gullit","Dennis Bergkamp"], l:2, rev:{w:"Johan Cruyff"} },
+    { q:"Which French legend scored two headers in the 1998 World Cup final and a famous volley in the 2002 Champions League final?", r:"Какой француз забил два гола головой в финале ЧМ‑1998 и знаменитый удар с лёта в финале ЛЧ‑2002?", a:["Zinedine Zidane","Thierry Henry","Michel Platini","Patrick Vieira"], l:2, rev:{w:"Zinedine Zidane"} },
+    { q:"Which French striker is Arsenal's all-time top scorer and was part of the 2003/04 'Invincibles'?", r:"Какой француз — лучший бомбардир «Арсенала» и один из «Непобедимых» 2003/04?", a:["Thierry Henry","Robert Pires","Olivier Giroud","Nicolas Anelka"], l:2, rev:{w:"Thierry Henry"} },
+    { q:"Which French legend wore his collar up and won 4 league titles with Man United? Fans call him 'King Eric'.", r:"Какой француз носил поднятый воротник и выиграл 4 чемпионства с МЮ? Его зовут «Король Эрик».", a:["Eric Cantona","Thierry Henry","Patrice Evra","Fabien Barthez"], l:2, rev:{w:"Eric Cantona"} },
+    { q:"Which Man United legend survived the Munich air disaster and won the 1966 World Cup with England?", r:"Какая легенда МЮ выжила в Мюнхенской катастрофе и выиграла ЧМ‑1966?", a:["Bobby Charlton","George Best","Denis Law","Nobby Stiles"], l:2, rev:{w:"Bobby Charlton"} },
+    { q:"Which Welsh winger has played the most games for Man United (963) and won 13 Premier League titles?", r:"Какой валлиец сыграл больше всех матчей за МЮ (963) и выиграл 13 титулов АПЛ?", a:["Ryan Giggs","Gareth Bale","Mark Hughes","Craig Bellamy"], l:2, rev:{w:"Ryan Giggs"} },
+    { q:"Which Liverpool captain led the famous comeback from 3-0 down in the 2005 Champions League final in Istanbul?", r:"Какой капитан «Ливерпуля» привёл команду к камбэку с 0:3 в финале ЛЧ‑2005?", a:["Steven Gerrard","Jamie Carragher","Michael Owen","Xabi Alonso"], l:2, rev:{w:"Steven Gerrard"} },
+    { q:"Who is the Premier League's all-time top scorer, with 260 goals?", r:"Кто лучший бомбардир в истории АПЛ (260 голов)?", a:["Alan Shearer","Wayne Rooney","Harry Kane","Thierry Henry"], l:2, rev:{w:"Alan Shearer"} },
+    { q:"Which Spanish midfielder scored the winning goal in the 2010 World Cup final?", r:"Какой испанец забил победный гол в финале ЧМ‑2010?", a:["Andrés Iniesta","Xavi","David Villa","Fernando Torres"], l:2, rev:{w:"Andrés Iniesta"} },
+    { q:"Achraf Hakimi plays for which national team?", r:"За какую сборную играет Ашраф Хакими?", a:["Morocco|Марокко","France|Франция","Algeria|Алжир","Spain|Испания"], l:2, rev:{w:"Achraf Hakimi"} },
+    { q:"Which club did Florian Wirtz join from Bayer Leverkusen in 2025?", r:"В какой клуб перешёл Флориан Вирц из «Байера» в 2025?", a:["Liverpool","Bayern Munich","Real Madrid","Manchester City"], l:2, rev:{w:"Florian Wirtz"} },
+    { q:"Which South Korean forward captained Tottenham and shared the 2021/22 Premier League Golden Boot?", r:"Какой кореец был капитаном «Тоттенхэма» и разделил «Золотую бутсу» АПЛ 2021/22?", a:["Son Heung-min","Kim Min-jae","Hwang Hee-chan","Park Ji-sung"], l:3, rev:{w:"Son Heung-min"} },
+    { q:"Which French winger won the 2025 Ballon d'Or after winning the Champions League with PSG?", r:"Какой француз получил «Золотой мяч» 2025 после победы в ЛЧ с ПСЖ?", a:["Ousmane Dembélé","Kylian Mbappé","Antoine Griezmann","Kingsley Coman"], l:3, rev:{w:"Ousmane Dembélé"} },
+    { q:"Which Belgian goalkeeper was man of the match for Real Madrid in the 2022 Champions League final?", r:"Какой бельгийский вратарь стал лучшим игроком финала ЛЧ‑2022?", a:["Thibaut Courtois","Simon Mignolet","Koen Casteels","Jan Oblak"], l:3, rev:{w:"Thibaut Courtois"} },
+    { q:"Which Bayern star was born in Stuttgart, grew up in England and played for England's youth teams before choosing Germany?", r:"Какая звезда «Баварии» родилась в Штутгарте, выросла в Англии, но выбрала сборную Германии?", a:["Jamal Musiala","Leroy Sané","Kai Havertz","Florian Wirtz"], l:3, rev:{w:"Jamal Musiala"} },
+    { q:"Which Man United academy midfielder scored in the 2024 FA Cup final win over Man City?", r:"Какой воспитанник МЮ забил в финале Кубка Англии 2024 против «Сити»?", a:["Kobbie Mainoo","Scott McTominay","Marcus Rashford","Mason Mount"], l:3, rev:{w:"Kobbie Mainoo"} },
+    { q:"Which Brazilian won the 2005 Ballon d'Or and was applauded by Real Madrid's own fans at the Bernabéu while playing for Barcelona?", r:"Какой бразилец получил «Золотой мяч» 2005 и сорвал овации фанатов «Реала», играя за «Барселону»?", a:["Ronaldinho","Rivaldo","Kaká","Neymar"], l:3, rev:{w:"Ronaldinho"} },
+    { q:"Which Northern Irish genius won the Ballon d'Or in 1968 with Man United?", r:"Какой североирландский гений получил «Золотой мяч» в 1968 с МЮ?", a:["George Best","Bobby Charlton","Denis Law","Roy Keane"], l:3, rev:{w:"George Best"} },
+    { q:"Which German, 'Der Kaiser', won the World Cup as a player (1974) and as a coach (1990)?", r:"Какой немец, «Кайзер», выиграл ЧМ игроком (1974) и тренером (1990)?", a:["Franz Beckenbauer","Gerd Müller","Lothar Matthäus","Jürgen Klinsmann"], l:3, rev:{w:"Franz Beckenbauer"} },
+    { q:"Which Italian goalkeeper won the 2006 World Cup and played until he was 45?", r:"Какой итальянский вратарь выиграл ЧМ‑2006 и играл до 45 лет?", a:["Gianluigi Buffon","Dino Zoff","Gianluigi Donnarumma","Walter Zenga"], l:3, rev:{w:"Gianluigi Buffon"} },
+    { q:"Which Danish goalkeeper captained Man United in the 1999 Champions League final?", r:"Какой датский вратарь был капитаном МЮ в финале ЛЧ‑1999?", a:["Peter Schmeichel","Kasper Schmeichel","Edwin van der Sar","Fabien Barthez"], l:3, rev:{w:"Peter Schmeichel"}, f:"Roy Keane was suspended, so Schmeichel wore the armband in his last game for United." },
+    { q:"Which Soviet goalkeeper, the 'Black Spider', is the only goalkeeper ever to win the Ballon d'Or (1963)?", r:"Какой советский вратарь, «Чёрный паук», — единственный вратарь с «Золотым мячом» (1963)?", a:["Lev Yashin","Rinat Dasayev","Dino Zoff","Gordon Banks"], l:3, rev:{w:"Lev Yashin"} },
+    { q:"Which England striker won the 1986 World Cup Golden Boot and never got a yellow or red card in his career?", r:"Какой англичанин стал лучшим бомбардиром ЧМ‑1986 и ни разу не получил карточку?", a:["Gary Lineker","Alan Shearer","Peter Beardsley","Kevin Keegan"], l:3, rev:{w:"Gary Lineker"} },
+    { q:"Khvicha Kvaratskhelia plays for which national team?", r:"За какую сборную играет Хвича Кварацхелия?", a:["Georgia|Грузия","Armenia|Армения","Ukraine|Украина","Serbia|Сербия"], l:3, rev:{w:"Khvicha Kvaratskhelia"} },
+    { q:"Which Irish midfielder was Man United's fierce captain from 1997 to 2005?", r:"Какой ирландец был грозным капитаном МЮ с 1997 по 2005?", a:["Roy Keane","Denis Irwin","John O'Shea","Paul McGrath"], l:3, rev:{w:"Roy Keane"} }
+  ]},
+
+  { id:"mufc", group:"fun", emoji:"🔴", ru:"История Манчестер Юнайтед", en:"Man United History", color:"#da291c", questions:[
+    { q:"In which year did the Munich air disaster happen?", r:"В каком году случилась Мюнхенская авиакатастрофа?", a:["1958","1968","1948","1966"], l:1, f:"On 6 February 1958; 23 people died, including 8 players — the 'Busby Babes'." },
+    { q:"Which manager built the 'Busby Babes'?", r:"Какой тренер создал «малышей Басби»?", a:["Matt Busby","Alex Ferguson","Tommy Docherty","Ron Atkinson"], l:1, rev:{w:"Matt Busby"} },
+    { q:"In 1999 Man United won the Treble: the Premier League, the FA Cup and…?", r:"В 1999 МЮ выиграл требл: АПЛ, Кубок Англии и…?", a:["The Champions League|Лигу чемпионов","The League Cup|Кубок лиги","The Europa League|Лигу Европы","The Club World Cup|Клубный ЧМ"], l:1 },
+    { q:"Which shirt number was worn by Best, Cantona, Beckham and Ronaldo?", r:"Какой номер носили Бест, Кантона, Бекхэм и Роналду?", a:["7","10","9","11"], l:1 },
+    { q:"What is Old Trafford's famous nickname?", r:"Как называют Олд Траффорд?", a:["The Theatre of Dreams|Театр мечты","The Home of Football|Дом футбола","The Cathedral|Собор","The Lion's Den|Логово льва"], l:1, img:{w:"Old Trafford"} },
+    { q:"Who is Man United's all-time top goalscorer?", r:"Кто лучший бомбардир в истории МЮ?", a:["Wayne Rooney","Bobby Charlton","Denis Law","Cristiano Ronaldo"], l:1, rev:{w:"Wayne Rooney"}, f:"Rooney scored 253 goals, overtaking Bobby Charlton's 249 in 2017." },
+    { q:"What does the Man United crest show?", r:"Что изображено на эмблеме МЮ?", a:["A red devil with a trident|Красный дьявол с трезубцем","A lion|Лев","A cockerel|Петух","A ship only|Только корабль"], l:1, img:{w:"Manchester United F.C."} },
+    { q:"Who are Man United's local rivals in the Manchester derby?", r:"Кто соперник МЮ в манчестерском дерби?", a:["Manchester City","Liverpool","Leeds United","Everton"], l:1 },
+    { q:"What are Man United's traditional home colours?", r:"Какие традиционные цвета домашней формы МЮ?", a:["Red shirts, white shorts, black socks|Красные футболки, белые шорты, чёрные гетры","All red|Всё красное","Red and white stripes|Красно-белые полосы","Red shirts, black shorts|Красные футболки, чёрные шорты"], l:1 },
+    { q:"Man United was founded in 1878 under which name?", r:"Под каким названием МЮ основан в 1878?", a:["Newton Heath","Manchester Central","Old Trafford FC","Salford United"], l:2, f:"It was started by railway workers as Newton Heath LYR." },
+    { q:"In 1968 Man United became the first English club to win which trophy?", r:"В 1968 МЮ первым из английских клубов выиграл…?", a:["The European Cup|Кубок европейских чемпионов","The FA Cup|Кубок Англии","The World Cup|Чемпионат мира","The League Cup|Кубок лиги"], l:2, f:"Ten years after Munich, they beat Benfica 4-1 at Wembley." },
+    { q:"In which years was Sir Alex Ferguson Man United's manager?", r:"В какие годы Алекс Фергюсон тренировал МЮ?", a:["1986–2013","1990–2010","1980–2005","1992–2015"], l:2, rev:{w:"Alex Ferguson", name:"Sir Alex Ferguson"} },
+    { q:"Who did Man United beat in the 1999 Champions League final?", r:"Кого МЮ обыграл в финале ЛЧ‑1999?", a:["Bayern Munich","Juventus","Barcelona","Real Madrid"], l:2, f:"United were losing 1-0 until stoppage time, then scored twice and won 2-1!" },
+    { q:"Who scored the winning goal in the 1999 Champions League final?", r:"Кто забил победный гол в финале ЛЧ‑1999?", a:["Ole Gunnar Solskjær","Teddy Sheringham","Dwight Yorke","David Beckham"], l:2, rev:{w:"Ole Gunnar Solskjær"} },
+    { q:"How many Premier League titles has Man United won?", r:"Сколько титулов АПЛ выиграл МЮ?", a:["13","10","15","20"], l:2, f:"All 13 came under Sir Alex Ferguson. In total United have 20 English league titles." },
+    { q:"In 2008 Man United won the Champions League final against Chelsea in which city?", r:"В каком городе МЮ выиграл финал ЛЧ‑2008 у «Челси»?", a:["Moscow|Москва","Rome|Рим","Paris|Париж","Istanbul|Стамбул"], l:2, f:"It was a penalty shootout in the rain at the Luzhniki Stadium." },
+    { q:"From which club did Man United first sign Cristiano Ronaldo in 2003?", r:"Из какого клуба МЮ впервые купил Роналду в 2003?", a:["Sporting CP","Benfica","FC Porto","Real Madrid"], l:2 },
+    { q:"From which club did Man United sign Wayne Rooney in 2004?", r:"Из какого клуба МЮ купил Руни в 2004?", a:["Everton","Liverpool","Newcastle","Leeds United"], l:2 },
+    { q:"Who has played the most games for Man United?", r:"Кто сыграл больше всех матчей за МЮ?", a:["Ryan Giggs","Bobby Charlton","Paul Scholes","Gary Neville"], l:2, rev:{w:"Ryan Giggs"} },
+    { q:"Which brothers were part of the famous 'Class of '92'?", r:"Какие братья входили в знаменитый «Класс 92»?", a:["Gary and Phil Neville","Ryan and Rhodri Giggs","Bobby and Jack Charlton","Rio and Anton Ferdinand"], l:2 },
+    { q:"What is the rivalry between Man United and Liverpool called?", r:"Как называется противостояние МЮ и «Ливерпуля»?", a:["The North West Derby","The Manchester Derby","The Merseyside Derby","El Clásico"], l:2 },
+    { q:"Which Man United player won the 2008 Ballon d'Or?", r:"Какой игрок МЮ получил «Золотой мяч» 2008?", a:["Cristiano Ronaldo","Wayne Rooney","Ryan Giggs","Rio Ferdinand"], l:2 },
+    { q:"Who did Man United beat 2-1 in the 2024 FA Cup final?", r:"Кого МЮ обыграл 2:1 в финале Кубка Англии 2024?", a:["Manchester City","Chelsea","Liverpool","Arsenal"], l:2 },
+    { q:"Who won the first ever Premier League season, 1992/93?", r:"Кто выиграл самый первый сезон АПЛ 1992/93?", a:["Manchester United","Blackburn Rovers","Arsenal","Liverpool"], l:2 },
+    { q:"From which club did Man United sign Eric Cantona in 1992?", r:"Из какого клуба МЮ купил Кантона в 1992?", a:["Leeds United","Marseille","Arsenal","Nottingham Forest"], l:2, rev:{w:"Eric Cantona", name:"Eric Cantona"} },
+    { q:"What is the famous home end at Old Trafford called?", r:"Как называется знаменитая домашняя трибуна Олд Траффорд?", a:["The Stretford End","The Kop","The Holte End","The Shed End"], l:2 },
+    { q:"After the 1999 Treble, Alex Ferguson received which title?", r:"Какой титул получил Фергюсон после требла 1999?", a:["Sir (a knighthood)|Сэр (рыцарство)","Lord|Лорд","Prince|Принц","Duke|Герцог"], l:2 },
+    { q:"In which year was Newton Heath renamed Manchester United?", r:"В каком году «Ньютон Хит» переименовали в «Манчестер Юнайтед»?", a:["1902","1878","1910","1945"], l:3, f:"In 1910 the club moved to Old Trafford." },
+    { q:"Who did Man United beat in the 1968 European Cup final?", r:"Кого МЮ обыграл в финале Кубка чемпионов 1968?", a:["Benfica","Real Madrid","AC Milan","Ajax"], l:3 },
+    { q:"Who scored United's equaliser in the 1999 Champions League final?", r:"Кто сравнял счёт в финале ЛЧ‑1999?", a:["Teddy Sheringham","Ole Gunnar Solskjær","Andy Cole","Roy Keane"], l:3, rev:{w:"Teddy Sheringham"} },
+    { q:"In which city was the 1999 Champions League final played?", r:"В каком городе прошёл финал ЛЧ‑1999?", a:["Barcelona|Барселона","Madrid|Мадрид","Munich|Мюнхен","Rome|Рим"], l:3, f:"At Camp Nou, on what would have been Matt Busby's 90th birthday." },
+    { q:"Which Chelsea captain slipped while taking a penalty in the 2008 final?", r:"Какой капитан «Челси» поскользнулся при пенальти в финале 2008?", a:["John Terry","Frank Lampard","Didier Drogba","Ashley Cole"], l:3 },
+    { q:"Which 'Busby Babe' died after the Munich crash aged 21, and is called one of England's greatest talents?", r:"Какой из «малышей Басби» погиб после Мюнхенской катастрофы в 21 год?", a:["Duncan Edwards","Bobby Charlton","Bill Foulkes","Harry Gregg"], l:3, rev:{w:"Duncan Edwards"} },
+    { q:"Which Man United player won the Ballon d'Or in 1964?", r:"Какой игрок МЮ получил «Золотой мяч» в 1964?", a:["Denis Law","Bobby Charlton","George Best","Duncan Edwards"], l:3, rev:{w:"Denis Law"} },
+    { q:"What was Alex Ferguson's first trophy as Man United manager?", r:"Какой первый трофей Фергюсона в МЮ?", a:["The FA Cup (1990)|Кубок Англии (1990)","The League (1993)|Чемпионат (1993)","The Cup Winners' Cup (1991)|Кубок кубков (1991)","The League Cup (1992)|Кубок лиги (1992)"], l:3 },
+    { q:"Which manager won the Europa League with Man United in 2017?", r:"Какой тренер выиграл Лигу Европы с МЮ в 2017?", a:["José Mourinho","Louis van Gaal","Ole Gunnar Solskjær","Erik ten Hag"], l:3 },
+    { q:"Who beat Man United in the 2025 Europa League final in Bilbao?", r:"Кто обыграл МЮ в финале Лиги Европы 2025 в Бильбао?", a:["Tottenham Hotspur","Athletic Bilbao","Roma","Arsenal"], l:3 },
+    { q:"Which Man United captain was nicknamed 'Captain Marvel'?", r:"Какого капитана МЮ прозвали «Капитан Марвел»?", a:["Bryan Robson","Roy Keane","Steve Bruce","Gary Neville"], l:3, rev:{w:"Bryan Robson"} },
+    { q:"Man United's biggest Premier League win is 9-0. They did it against Ipswich in 1995 and which club in 2021?", r:"Крупнейшая победа МЮ в АПЛ — 9:0: над «Ипсвичем» в 1995 и над кем в 2021?", a:["Southampton","Norwich City","Leeds United","Burnley"], l:3 },
+    { q:"Which Old Trafford stand is named after Sir Alex Ferguson?", r:"Какая трибуна Олд Траффорд названа в честь Фергюсона?", a:["The North Stand|Северная","The South Stand|Южная","The Stretford End|Стретфорд Энд","The East Stand|Восточная"], l:3, f:"The South Stand is named after Sir Bobby Charlton." }
+  ]}
+];
+
+/* ══════════════════════════════════════════════════════════════
+   SECTION 2: CONFIG
+   ══════════════════════════════════════════════════════════════ */
+const CONFIG = {
+  roundSize: 15,
+  levelMix: { 1:5, 2:6, 3:4 },     // questions per level in a round (easy → hard)
+  inputPoints: 2,                   // points for a typed (Beacon) answer
+  storageKey: "petr_quiz_v2",
+  imgCacheKey: "petr_quiz_imgcache_v2",
+  imgTimeoutMs: 9000
+};
+
+/* ══════════════════════════════════════════════════════════════
+   SECTION 3: ENGINE (no content changes needed here)
+   ══════════════════════════════════════════════════════════════ */
+
+// ── Storage ──────────────────────────────────────────
+function loadState() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(CONFIG.storageKey)); } catch(e) {}
+  s = s || {};
+  s.trophies = s.trophies || {};
+  s.stats = Object.assign({ mathTotal:0, synTotal:0, mathStreak:0, synPerfectStreak:0, best:{}, days:[] }, s.stats || {});
+  return s;
+}
+function saveState() { try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(STATE)); } catch(e) {} }
+let STATE = loadState();
+
+let IMG_CACHE = {};
+try { IMG_CACHE = JSON.parse(localStorage.getItem(CONFIG.imgCacheKey)) || {}; } catch(e) {}
+function saveImgCache() { try { localStorage.setItem(CONFIG.imgCacheKey, JSON.stringify(IMG_CACHE)); } catch(e) {} }
+
+// ── Helpers ──────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pickOne = arr => arr[Math.floor(Math.random() * arr.length)];
+function shuffle(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function splitAns(s) { const p = String(s).split('|'); return { en: p[0], ru: p[1] || '' }; }
+function todayStr(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function fmt(n) { return Number(n).toLocaleString('en-GB', { maximumFractionDigits: 3 }); }
+function commonsUrl(file, w) {
+  return 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(file.replace(/ /g,'_')).replace(/%28/g,'(').replace(/%29/g,')') + '?width=' + (w || 400);
+}
+
+// ── Images ───────────────────────────────────────────
+function testImage(url) {
+  return new Promise(res => {
+    const im = new Image(); let done = false;
+    const t = setTimeout(() => { if (!done) { done = true; res(false); } }, CONFIG.imgTimeoutMs);
+    im.onload = () => { if (!done) { done = true; clearTimeout(t); res(true); } };
+    im.onerror = () => { if (!done) { done = true; clearTimeout(t); res(false); } };
+    im.src = url;
   });
 }
-function goHome()   { showScreen('screen-home'); }
-function showAdmin(){
-  buildAdminPanel();
-  showScreen('screen-admin');
-  // show key banner if no key yet
-  document.getElementById('key-banner').style.display = apiKey ? 'none' : 'flex';
-  document.getElementById('key-status').style.display = apiKey ? 'flex' : 'none';
+async function resolveImg(spec) {
+  if (!spec) return null;
+  if (spec.flag) return 'https://flagcdn.com/w320/' + spec.flag + '.png';
+  if (spec.c) return commonsUrl(spec.c, 400);
+  if (spec.w) {
+    const key = 'w:' + spec.w;
+    if (IMG_CACHE[key]) return IMG_CACHE[key];
+    try {
+      const r = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(spec.w.replace(/ /g,'_')));
+      if (!r.ok) return null;
+      const j = await r.json();
+      const url = j.thumbnail && j.thumbnail.source;
+      if (url) { IMG_CACHE[key] = url; saveImgCache(); }
+      return url || null;
+    } catch(e) { return null; }
+  }
+  return null;
+}
+async function resolveAndTest(spec) {
+  const url = await resolveImg(spec);
+  if (!url) return null;
+  const ok = await testImage(url);
+  if (!ok && spec.w) { delete IMG_CACHE['w:' + spec.w]; saveImgCache(); }
+  return ok ? url : null;
 }
 
-// ── HOME SCREEN ──────────────────────────────────────
-function buildHomeGrid() {
-  const grid = document.getElementById('worlds-grid');
-  grid.innerHTML = WORLDS.map(w => `
-    <div class="world-card" data-worldid="${w.id}" style="border-top: 3px solid ${w.color}">
-      <span class="wc-emoji">${w.emoji}</span>
-      <div class="wc-name-en">${w.nameEn}</div>
-      <div class="wc-name-ru">${w.nameRu}</div>
-      <div class="wc-count">${w.questions.length} questions</div>
-    </div>
-  `).join('');
-  grid.querySelectorAll('.world-card').forEach(card => {
-    card.addEventListener('click', () => startWorld(card.dataset.worldid));
-  });
+// ── Arithmetic generator (11+ style) ─────────────────
+function distractors(ans, cands, isInt) {
+  const out = [];
+  const add = v => {
+    if (v === undefined || v === null || !isFinite(v)) return;
+    v = Math.round(v * 1000) / 1000;
+    if (v === ans || out.includes(v)) return;
+    if (ans >= 0 && v < 0) return;
+    if (isInt && !Number.isInteger(v)) return;
+    out.push(v);
+  };
+  shuffle(cands.slice()).forEach(add);
+  let k = 1;
+  while (out.length < 3) { add(ans + (k % 2 ? 1 : -1) * (Math.ceil(k / 2) * (isInt ? 1 : 0.1))); k++; }
+  return out.slice(0, 3);
+}
+function noCarryAdd(a, b) {
+  let r = 0, m = 1;
+  while (a > 0 || b > 0) { r += ((a % 10 + b % 10) % 10) * m; a = Math.floor(a / 10); b = Math.floor(b / 10); m *= 10; }
+  return r;
+}
+function noBorrowSub(a, b) {
+  let r = 0, m = 1;
+  while (a > 0 || b > 0) { r += Math.abs(a % 10 - b % 10) * m; a = Math.floor(a / 10); b = Math.floor(b / 10); m *= 10; }
+  return r;
+}
+function mc(text, ans, cands, isInt, fact) {
+  return { q: text, a: [fmt(ans)].concat(distractors(ans, cands, isInt).map(fmt)), l: 0, f: fact, gen: true };
+}
+function typed(text, ans, fact, pre, suf) {
+  return { q: text, a: [String(ans)], inp: true, l: 3, f: fact, pre: pre, suf: suf, gen: true };
+}
+const GEN = {
+  1: [
+    () => { const a = rand(128, 879), b = rand(126, 869), s = a + b; return mc(`${a} + ${b} = ?`, s, [noCarryAdd(a, b), s + 10, s - 10, s + 100, s - 1], true, `${a} + ${b} = ${s}. Remember to carry!`); },
+    () => { const a = rand(402, 985), b = rand(117, a - 60), d = a - b; return mc(`${a} − ${b} = ?`, d, [noBorrowSub(a, b), d + 10, d - 10, d + 100], true, `${a} − ${b} = ${d}. Check: ${d} + ${b} = ${a}.`); },
+    () => { const a = rand(12, 49), b = rand(3, 9), p = a * b; return mc(`${a} × ${b} = ?`, p, [p + a, p - a, p + 10, p - b, a * (b + 1)], true, `${a} × ${b} = ${p}.`); },
+    () => { const b = rand(3, 9), q = rand(12, 64), a = b * q; return mc(`${a} ÷ ${b} = ?`, q, [q + 1, q - 1, q + 10, q - 10], true, `${b} × ${q} = ${a}, so ${a} ÷ ${b} = ${q}.`); },
+    () => { const a = rand(2, 9) * 100 + rand(10, 99), r = Math.round(a / 100) * 100; return mc(`Round ${a} to the nearest hundred.`, r, [Math.floor(a / 100) * 100 === r ? r + 100 : r - 100, Math.round(a / 10) * 10, r + 1000], true, `Look at the tens digit to decide: ${r}.`); }
+  ],
+  2: [
+    () => { const x = rand(11, 99) / 10, m = pickOne([20, 30, 40, 50]), p = Math.round(x * m * 100) / 100; return mc(`${x} × ${m} = ?`, p, [p / 10, p * 10, x * (m / 10)], false, `${x} × ${m / 10} = ${Math.round(x * (m / 10) * 100) / 100}, then × 10 = ${p}.`); },
+    () => { const d = pickOne([3, 4, 5, 8]), n = rand(1, d - 1), amt = d * rand(6, 25), ans = amt * n / d; return mc(`What is ${n}/${d} of ${amt}?`, ans, [amt / d, amt * n, amt - ans, ans + n], true, `${amt} ÷ ${d} = ${amt / d}, × ${n} = ${ans}.`); },
+    () => { const p = pickOne([5, 10, 15, 20, 25, 50, 75]), base = rand(2, 24) * 20, ans = base * p / 100; return mc(`What is ${p}% of ${base}?`, ans, [base * p / 10, base - ans, ans + 10, ans * 2], false, `10% of ${base} = ${base / 10}. So ${p}% = ${ans}.`); },
+    () => { const a = rand(13, 49), b = rand(12, 29), p = a * b, err = a * (b % 10) + a * Math.floor(b / 10); return mc(`${a} × ${b} = ?`, p, [err, p + 10, p - a, p + a], true, `${a} × ${b % 10} = ${a * (b % 10)} and ${a} × ${b - b % 10} = ${a * (b - b % 10)}. Total ${p}.`); },
+    () => { const a = rand(2, 20), b = rand(2, 9), c = rand(2, 9), ans = a + b * c; return mc(`${a} + ${b} × ${c} = ?`, ans, [(a + b) * c, ans + 1, ans - 1, a * b + c], true, `Multiply first (BIDMAS): ${b} × ${c} = ${b * c}, then + ${a} = ${ans}.`); },
+    () => { const a = rand(120, 899) / 100, b = rand(120, 899) / 100, s = Math.round((a + b) * 100) / 100; return mc(`${a.toFixed(2)} + ${b.toFixed(2)} = ?`, s, [Math.round((s + 1) * 100) / 100, Math.round((s - 0.1) * 100) / 100, Math.round((s + 0.1) * 100) / 100], false, `Line up the decimal points: ${s.toFixed(2)}.`); },
+    () => { const a = rand(1200, 8999), b = rand(1100, a - 200), d = a - b; return mc(`${fmt(a)} − ${fmt(b)} = ?`, d, [noBorrowSub(a, b), d + 100, d - 10, d + 1000], true, `${fmt(a)} − ${fmt(b)} = ${fmt(d)}.`); }
+  ],
+  3: [
+    () => { const a = rand(105, 399), b = rand(12, 39), p = a * b; return typed(`${a} × ${b} = ?`, p, `${a} × ${b % 10} = ${a * (b % 10)}, ${a} × ${b - b % 10} = ${a * (b - b % 10)}. Total ${fmt(p)}.`); },
+    () => { const d = rand(12, 25), q = rand(21, 99), a = d * q; return typed(`${fmt(a)} ÷ ${d} = ?`, q, `${d} × ${q} = ${fmt(a)}.`); },
+    () => { const den = pickOne([4, 5, 8]), num = rand(1, den - 1), A = den * rand(20, 60), p = pickOne([10, 15, 20, 25]), B = rand(2, 10) * 20, x = A * num / den, y = B * p / 100, ans = x - y;
+            if (ans <= 0) return GEN[3][0]();
+            return typed(`${num}/${den} of ${A}, minus ${p}% of ${B} = ?`, ans, `${num}/${den} of ${A} = ${x}. ${p}% of ${B} = ${y}. ${x} − ${y} = ${ans}.`); },
+    () => { const a = rand(800, 2000) / 100, b = rand(150, Math.floor(a * 100) - 100) / 100, d = Math.round((a - b) * 100) / 100; return typed(`${a.toFixed(2)} − ${b.toFixed(2)} = ?`, d, `Line up the decimal points: ${a.toFixed(2)} − ${b.toFixed(2)} = ${d.toFixed(2)}.`); },
+    () => { const n = rand(11, 19); return typed(`${n}² = ?  (${n} squared)`, n * n, `${n} × ${n} = ${n * n}.`); },
+    () => { const a = rand(3, 12), b = rand(10, 25), c = rand(8, 30), ans = -a + b - c; return typed(`−${a} + ${b} − ${c} = ?`, ans, `Start at −${a}, go up ${b} to ${b - a}, then down ${c} to ${ans}.`); },
+    () => { const a = rand(3, 9), b = rand(2, 9), c = rand(2, 6), d = rand(2, 9), ans = a * b + c * d * 2; return typed(`${a} × ${b} + ${c} × ${d} × 2 = ?`, ans, `${a * b} + ${c * d * 2} = ${ans}. Multiplication before addition!`); }
+  ]
+};
+function genArith(level) { const q = pickOne(GEN[level])(); q.l = level; return q; }
+
+// ── Round building ───────────────────────────────────
+let world = null, round = [], qIndex = 0, correctCount = 0, points = 0, answered = false, roundToken = 0;
+
+function normaliseQ(w, q) {
+  if (w.syn) return Object.assign({ q: null, word: q.w, r: w.rLine }, q);
+  if (w.gen) return Object.assign({ r: w.rLine }, q);
+  return q;
 }
 
-// ── QUIZ ─────────────────────────────────────────────
-function startWorld(worldId) {
-  const world = WORLDS.find(w => w.id === worldId);
+async function startWorld(id) {
+  world = WORLDS.find(w => w.id === id);
   if (!world) return;
-  activeWorldId = worldId;
-  questions = shuffle([...world.questions]);
-  qIndex = 0; score = 0;
-  const fill = document.getElementById('progress-fill');
-  fill.style.background = world.color;
+  const token = ++roundToken;
   showScreen('screen-quiz');
+  $('progress-fill').style.background = world.color;
+  $('progress-fill').style.width = '0%';
+  $('progress-label').textContent = '';
+  $('score-display').textContent = '0';
+  $('quiz-body').innerHTML = `<div class="loading"><div class="spinner"></div><div>Готовим раунд… · Getting the round ready…</div></div>`;
+
+  let picked = [];
+  if (world.gen) {
+    [1, 2, 3].forEach(l => { for (let i = 0; i < CONFIG.levelMix[l]; i++) picked.push(genArith(l)); });
+  } else {
+    const byLevel = { 1: [], 2: [], 3: [] };
+    shuffle(world.questions.slice()).forEach(q => byLevel[q.l || 2].push(q));
+    const used = new Set();
+    for (const l of [1, 2, 3]) {
+      for (let i = 0; i < CONFIG.levelMix[l]; i++) {
+        let q = byLevel[l].shift();
+        if (!q) { const pool = [1, 2, 3].flatMap(x => byLevel[x]); q = pool[0]; if (q) byLevel[q.l || 2].splice(byLevel[q.l || 2].indexOf(q), 1); }
+        if (q) { picked.push(q); used.add(q); }
+      }
+    }
+    // resolve images; replace questions whose required image fails
+    const spare = [1, 2, 3].flatMap(x => byLevel[x]);
+    const results = await Promise.all(picked.map(q => q.img ? resolveAndTest(q.img) : Promise.resolve(null)));
+    if (token !== roundToken) return;
+    for (let i = 0; i < picked.length; i++) {
+      picked[i] = Object.assign({}, picked[i], { _img: results[i] });
+      if (picked[i].img && !results[i] && world.needImg) {
+        let replaced = false;
+        while (spare.length && !replaced) {
+          const s = spare.shift();
+          const url = s.img ? await resolveAndTest(s.img) : null;
+          if (!s.img || url) { picked[i] = Object.assign({}, s, { _img: url }); replaced = true; }
+        }
+        if (!replaced) picked[i] = null;
+      }
+    }
+    picked = picked.filter(Boolean);
+    picked.sort((a, b) => (a.l || 2) - (b.l || 2));
+  }
+  if (token !== roundToken) return;
+  round = picked.map(q => normaliseQ(world, q));
+  if (round.length < 5) {
+    $('quiz-body').innerHTML = `<div class="loading">😕 Картинки не загрузились — проверь интернет и попробуй ещё раз.<br><i>Images could not load — check the internet and try again.</i></div>`;
+    return;
+  }
+  qIndex = 0; correctCount = 0; points = 0;
+  // pre-resolve reveal photos in the background
+  round.forEach(q => { if (q.rev) resolveImg(q.rev).then(u => { q._rev = u; }); });
   renderQuestion();
 }
 
+// ── Quiz rendering ───────────────────────────────────
+function levelLabel(l) { return l === 3 ? '★★★ hard' : l === 2 ? '★★ medium' : '★ easy'; }
+
 function renderQuestion() {
-  const world = WORLDS.find(w => w.id === activeWorldId);
-  const q = questions[qIndex];
+  const q = round[qIndex];
   answered = false;
+  $('progress-fill').style.width = Math.round(qIndex / round.length * 100) + '%';
+  $('progress-label').textContent = `${qIndex + 1} / ${round.length}`;
+  $('score-display').textContent = points;
 
-  // progress
-  const pct = Math.round((qIndex / questions.length) * 100);
-  document.getElementById('progress-fill').style.width = pct + '%';
-  document.getElementById('progress-label').textContent = `${qIndex + 1} / ${questions.length}`;
-  document.getElementById('score-display').textContent = score;
+  const study = world.group === 'study';
+  const imgClass = world.crest ? 'crest' : world.photo ? 'photo' : '';
+  const imgHtml = q._img ? `<div class="q-image-wrap ${imgClass}"><img src="${esc(q._img)}" alt=""></div>` : '';
+  const qText = q.word
+    ? `Which word is closest in meaning to <span class="big">${esc(q.word)}</span> ?`
+    : esc(q.q);
+  let html = `
+    <div class="question-card">
+      <div class="q-meta"><span>${world.emoji} ${study ? world.en : world.ru + ' · ' + world.en}</span><span class="q-level">${levelLabel(q.l)}</span></div>
+      ${q.inp ? `<div class="beacon-tag">✍️ Type your answer · ×${CONFIG.inputPoints} points</div>` : ''}
+      ${imgHtml}
+      ${(!study && q.r)
+        ? `<div class="q-text-main">${esc(q.r)}</div><div class="q-text-sub">${qText}</div>`
+        : `<div class="q-text-en">${qText}</div>`}
+    </div>`;
+  if (q.inp) {
+    html += `<div class="input-row">
+      ${q.pre ? `<span class="affix">${esc(q.pre)}</span>` : ''}
+      <input class="num-input" id="num-input" inputmode="decimal" autocomplete="off" placeholder="?">
+      ${q.suf ? `<span class="affix">${esc(q.suf)}</span>` : ''}
+      <button class="check-btn" id="check-btn">Check ✓</button>
+    </div>`;
+  } else {
+    const opts = shuffle(q.a.map((s, i) => ({ s, ok: i === 0 })));
+    html += `<div class="answers-grid" id="answers-grid">` + opts.map(o => {
+      const p = splitAns(o.s);
+      const inner = (!study && p.ru) ? `<div class="ans-main">${esc(p.ru)}</div><div class="ans-sub">${esc(p.en)}</div>` : `<div class="ans-main">${esc(p.en)}</div>`;
+      return `<button class="answer-btn" data-ok="${o.ok}">${inner}</button>`;
+    }).join('') + `</div>`;
+  }
+  html += `<div class="feedback-bar" id="feedback-bar"></div>
+           <div class="reveal" id="reveal"></div>
+           <button class="next-btn" id="next-btn">${qIndex + 1 < round.length ? 'Next →' : 'See results →'}</button>`;
+  $('quiz-body').innerHTML = html;
 
-  // question card
-  const card = document.getElementById('question-card');
-  card.innerHTML = `
-    <div class="q-world-label">${world.emoji} ${world.nameRu} · ${world.nameEn}</div>
-    ${q.image ? `<div class="q-image-wrap" id="q-img-wrap"><img id="q-img" src="${q.image}" alt="question image"></div>` : ''}
-    <div class="q-text-en">${q.en}</div>
-    <div class="q-text-ru">${q.ru}</div>
-  `;
-
-  // answers — use data-correct attribute, not onclick, to avoid CSP eval block
-  const answers = shuffle([...q.answers]);
-  const grid = document.getElementById('answers-grid');
-  grid.innerHTML = answers.map(a => `
-    <button class="answer-btn" data-correct="${a.correct}">
-      <div>${a.en}</div>
-      <div class="ans-ru">${a.ru}</div>
-    </button>
-  `).join('');
-
-  grid.querySelectorAll('.answer-btn').forEach(btn => {
-    btn.addEventListener('click', () => handleAnswer(btn));
-  });
-
-  // hide broken images via JS (no inline onerror — CSP safe)
-  const qImg = document.getElementById('q-img');
-  if (qImg) qImg.addEventListener('error', () => {
-    const wrap = document.getElementById('q-img-wrap');
-    if (wrap) wrap.style.display = 'none';
-  });
-
-  // hide feedback + next
-  document.getElementById('feedback-bar').className = 'feedback-bar';
-  document.getElementById('feedback-bar').innerHTML = '';
-  document.getElementById('next-btn').style.display = 'none';
+  if (q.inp) {
+    const inp = $('num-input');
+    inp.focus();
+    $('check-btn').addEventListener('click', () => handleTyped());
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') handleTyped(); });
+  } else {
+    document.querySelectorAll('.answer-btn').forEach(b => b.addEventListener('click', () => handleChoice(b)));
+  }
+  $('next-btn').addEventListener('click', nextQuestion);
+  const im = document.querySelector('.q-image-wrap img');
+  if (im) im.addEventListener('error', () => { im.parentElement.style.display = 'none'; });
 }
 
-function handleAnswer(btn) {
+function parseNum(s) {
+  s = String(s).replace(/[£$€,\s]/g, '').replace(/(km\/h|min|cm|p|m)$/i, '').replace('−', '-');
+  if (s === '' || isNaN(Number(s))) return NaN;
+  return Number(s);
+}
+
+function handleChoice(btn) {
   if (answered) return;
   answered = true;
-  const correct = btn.dataset.correct === 'true';
-  const q = questions[qIndex];
+  const ok = btn.dataset.ok === 'true';
+  document.querySelectorAll('.answer-btn').forEach(b => { b.disabled = true; if (b.dataset.ok === 'true') b.classList.add('correct'); });
+  if (!ok) btn.classList.add('wrong');
+  afterAnswer(ok, 1);
+}
 
-  // mark all buttons
-  document.querySelectorAll('.answer-btn').forEach(b => {
-    b.disabled = true;
-    if (b.dataset.correct === 'true') b.classList.add('correct');
-  });
-  if (!correct) btn.classList.add('wrong');
+function handleTyped() {
+  if (answered) return;
+  const inp = $('num-input');
+  const val = parseNum(inp.value);
+  if (isNaN(val)) { inp.classList.add('wrong'); setTimeout(() => inp.classList.remove('wrong'), 400); return; }
+  answered = true;
+  const q = round[qIndex];
+  const ok = Math.abs(val - Number(q.a[0])) < 1e-6;
+  inp.disabled = true; $('check-btn').disabled = true;
+  inp.classList.add(ok ? 'correct' : 'wrong');
+  afterAnswer(ok, CONFIG.inputPoints);
+}
 
-  if (correct) score++;
-
-  // feedback
-  const fb = document.getElementById('feedback-bar');
-  if (correct) {
-    fb.className = 'feedback-bar correct';
-    fb.innerHTML = `<span>✓</span><div><div>Correct! / Правильно!</div></div>`;
-  } else {
-    const correctAns = q.answers.find(a => a.correct);
-    fb.className = 'feedback-bar wrong';
-    fb.innerHTML = `<span>✗</span><div><div>Wrong / Неправильно</div><div class="fb-fact">Answer: ${correctAns.en} · ${correctAns.ru}</div></div>`;
+function afterAnswer(ok, pts) {
+  const q = round[qIndex];
+  if (ok) { correctCount++; points += pts; }
+  // maths streak & totals are counted live (they span rounds)
+  if (world.math) {
+    if (ok) { STATE.stats.mathTotal++; STATE.stats.mathStreak++; } else STATE.stats.mathStreak = 0;
   }
+  if (world.syn && ok) STATE.stats.synTotal++;
+  saveState();
+  const liveUnlocks = checkTrophies();
 
-  document.getElementById('score-display').textContent = score;
-  document.getElementById('next-btn').style.display = 'block';
+  $('score-display').textContent = points;
+  const correct = splitAns(q.a[0]);
+  const study = world.group === 'study';
+  const ansText = q.inp ? `${q.pre || ''}${fmt(q.a[0])}${q.suf ? ' ' + q.suf : ''}` : (!study && correct.ru ? `${correct.ru} · ${correct.en}` : correct.en);
+  const okText = study ? (pts > 1 ? `Correct! +${pts}` : 'Correct!') : (pts > 1 ? `Правильно! +${pts} · Correct!` : 'Правильно! · Correct!');
+  const badText = study ? 'Not quite' : 'Неправильно · Not quite';
+  const fb = $('feedback-bar');
+  fb.className = 'feedback-bar ' + (ok ? 'correct' : 'wrong');
+  fb.innerHTML = `<span class="fb-icon">${ok ? '✓' : '✗'}</span><div>
+      <div>${ok ? okText : badText}</div>
+      ${!ok ? `<div class="fb-fact"><b>Answer: ${esc(ansText)}</b></div>` : ''}
+      ${q.f ? `<div class="fb-fact">💡 ${esc(q.f)}</div>` : ''}
+      ${world.math && STATE.stats.mathStreak >= 3 && ok ? `<div class="fb-fact">🔥 Streak: ${STATE.stats.mathStreak} in a row</div>` : ''}
+    </div>`;
+  if (q.rev) showReveal(q);
+  $('next-btn').style.display = 'block';
+  if (liveUnlocks.length) showUnlocks(liveUnlocks);
+}
+
+async function showReveal(q) {
+  const url = q._rev || await resolveImg(q.rev);
+  if (!url || !answered) return;
+  const name = q.rev.name || splitAns(q.a[0]).en;
+  const el = $('reveal');
+  if (!el) return;
+  const showName = world.id === 'players' && /which (club|national team)/i.test(q.q) ? (q.rev.w || '').replace(/ \(.*\)$/, '') : name;
+  el.innerHTML = `<img src="${esc(url)}" alt=""><div class="rv-name">${esc(showName)}</div>`;
+  el.querySelector('img').addEventListener('error', () => { el.style.display = 'none'; });
+  el.style.display = 'block';
 }
 
 function nextQuestion() {
   qIndex++;
-  if (qIndex >= questions.length) showResults();
-  else renderQuestion();
+  if (qIndex >= round.length) finishRound(); else renderQuestion();
 }
 
-function showResults() {
-  const total = questions.length;
-  const pct   = Math.round((score / total) * 100);
-  let trophy = '🥉', title = 'Good effort!';
-  if (pct >= 90) { trophy = '🏆'; title = 'Champion! / Чемпион!'; }
-  else if (pct >= 70) { trophy = '🥇'; title = 'Great job! / Молодец!'; }
-  else if (pct >= 50) { trophy = '🥈'; title = 'Nice try! / Хорошая попытка!'; }
+// ── Results & stats ──────────────────────────────────
+function finishRound() {
+  const total = round.length, pct = Math.round(correctCount / total * 100);
+  const s = STATE.stats;
+  s.best[world.id] = Math.max(s.best[world.id] || 0, pct);
+  if (world.syn) s.synPerfectStreak = (correctCount === total) ? s.synPerfectStreak + 1 : 0;
+  const t = todayStr();
+  if (!s.days.includes(t)) { s.days.push(t); s.days = s.days.slice(-30); }
+  STATE.lastRound = { world: world.id, correct: correctCount, total: total };
+  saveState();
+  const unlocks = checkTrophies();
 
-  document.getElementById('result-trophy').textContent = trophy;
-  document.getElementById('result-title').textContent = title;
-  document.getElementById('result-sub').textContent = `${score} out of ${total} correct · из ${total} правильных`;
-  document.getElementById('result-score-big').textContent = `${score}/${total}`;
+  let icon = '🥉', title = 'Good effort! · Неплохо!';
+  if (pct === 100) { icon = '🏆'; title = 'PERFECT! · Идеально!'; }
+  else if (pct >= 80) { icon = '🥇'; title = 'Great job! · Молодец!'; }
+  else if (pct >= 60) { icon = '🥈'; title = 'Nice try! · Хорошо!'; }
+  $('result-trophy').textContent = icon;
+  $('result-title').textContent = title;
+  $('result-sub').textContent = `${world.emoji} ${world.ru} · ${world.en}`;
+  $('result-score-big').textContent = `${correctCount}/${total}`;
+  $('result-points').textContent = `⭐ ${points} points · очков`;
   showScreen('screen-results');
+  if (unlocks.length) showUnlocks(unlocks);
 }
 
-function replayWorld() { startWorld(activeWorldId); }
-
-// ── ADMIN PANEL ───────────────────────────────────────
-function buildAdminPanel() {
-  const list = document.getElementById('admin-worlds-list');
-  const hasKey = !!apiKey;
-  const disabledAttr = hasKey ? '' : 'disabled title="Add your API key above first"';
-  list.innerHTML = WORLDS.map(w => `
-    <div class="admin-world-card" data-worldid="${w.id}">
-      <div class="admin-world-header">
-        <span class="aw-emoji">${w.emoji}</span>
-        <span class="aw-name">${w.nameRu} · ${w.nameEn}</span>
-        <span class="aw-count">${w.questions.length} questions</span>
-      </div>
-      <div class="admin-btns">
-        <button class="admin-btn refresh-btn" ${disabledAttr}>🤖 AI: refresh questions</button>
-        <button class="admin-btn add-btn" ${disabledAttr}>➕ AI: add 5 more questions</button>
-      </div>
-    </div>
-  `).join('');
-  list.querySelectorAll('.admin-world-card').forEach(card => {
-    const wid = card.dataset.worldid;
-    const refreshBtn = card.querySelector('.refresh-btn');
-    const addBtn = card.querySelector('.add-btn');
-    if (refreshBtn) refreshBtn.addEventListener('click', () => startUpdateFlow(wid));
-    if (addBtn) addBtn.addEventListener('click', () => startAddQuestionsFlow(wid));
+// ── Trophies ─────────────────────────────────────────
+function perfectIn(wid) { const lr = STATE.lastRound; return lr && lr.world === wid && lr.correct === lr.total && lr.total >= CONFIG.roundSize; }
+function consecutiveDays() {
+  const set = new Set(STATE.stats.days); let n = 0; const d = new Date();
+  while (set.has(todayStr(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+const TROPHY_RULES = {
+  wc:    () => perfectIn('arith'),
+  ucl:   () => perfectIn('logic'),
+  bdo:   () => perfectIn('syn'),
+  pus:   () => STATE.stats.mathStreak >= 10,
+  boot:  () => STATE.stats.mathTotal >= 100,
+  euro:  () => STATE.stats.synTotal >= 100,
+  glove: () => STATE.stats.synPerfectStreak >= 3,
+  pl:    () => perfectIn('mufc'),
+  fa:    () => perfectIn('stadiums'),
+  cs:    () => perfectIn('crests'),
+  uel:   () => perfectIn('players'),
+  copa:  () => perfectIn('geo'),
+  cwc:   () => WORLDS.every(w => (STATE.stats.best[w.id] || 0) >= 70),
+  usc:   () => consecutiveDays() >= 7,
+  efl:   () => { const lr = STATE.lastRound; return lr && lr.correct / lr.total >= 0.8 && lr.total >= CONFIG.roundSize; }
+};
+const TROPHY_PROGRESS = {
+  pus:  () => [Math.min(STATE.stats.mathStreak, 10), 10],
+  boot: () => [Math.min(STATE.stats.mathTotal, 100), 100],
+  euro: () => [Math.min(STATE.stats.synTotal, 100), 100],
+  glove:() => [Math.min(STATE.stats.synPerfectStreak, 3), 3],
+  cwc:  () => [WORLDS.filter(w => (STATE.stats.best[w.id] || 0) >= 70).length, WORLDS.length],
+  usc:  () => [Math.min(consecutiveDays(), 7), 7]
+};
+function checkTrophies() {
+  const newly = [];
+  TROPHIES.forEach(t => {
+    if (!STATE.trophies[t.id] && TROPHY_RULES[t.id] && TROPHY_RULES[t.id]()) {
+      STATE.trophies[t.id] = Date.now();
+      newly.push(t);
+    }
   });
+  if (newly.length) saveState();
+  return newly;
+}
+let unlockQueue = [];
+function showUnlocks(list) {
+  unlockQueue = unlockQueue.concat(list);
+  if (!$('modal-unlock').classList.contains('active')) nextUnlock();
+}
+function nextUnlock() {
+  const t = unlockQueue.shift();
+  if (!t) { $('modal-unlock').classList.remove('active'); return; }
+  $('unlock-img').src = commonsUrl(t.c, 500);
+  $('unlock-img').style.filter = t.bright ? 'brightness(1.6) contrast(1.1)' : '';
+  $('unlock-title').textContent = t.ru;
+  $('unlock-en').textContent = t.en;
+  $('unlock-text').innerHTML = `${esc(t.cond)}<br><i>${esc(t.condEn)}</i>`;
+  $('modal-unlock').classList.add('active');
 }
 
-// ── AI UPDATE FLOW ────────────────────────────────────
-let logEl = null;
-function log(msg) {
-  if (!logEl) return;
-  logEl.textContent += msg + '\n';
-  logEl.scrollTop = logEl.scrollHeight;
+function buildTrophyRoom() {
+  const won = TROPHIES.filter(t => STATE.trophies[t.id]).length;
+  $('tr-sub').textContent = `Выиграно ${won} из ${TROPHIES.length} · ${won}/${TROPHIES.length} won. Нажми на трофей, чтобы узнать условие.`;
+  $('trophy-grid').innerHTML = TROPHIES.map(t => {
+    const on = !!STATE.trophies[t.id];
+    const prog = !on && TROPHY_PROGRESS[t.id] ? TROPHY_PROGRESS[t.id]() : null;
+    return `<div class="tc ${on ? 'on' : 'off'}" data-id="${t.id}">
+      <div class="ph"><img src="${esc(commonsUrl(t.c, 320))}" alt="" ${on && t.bright ? 'style="filter:brightness(1.6) contrast(1.1)"' : ''}></div>
+      <div class="n">${esc(t.ru)}</div><div class="e">${esc(t.en)}</div>
+      <div class="c">${on ? '✓ Выигран · ' + new Date(STATE.trophies[t.id]).toLocaleDateString('ru-RU') : esc(t.cond)}</div>
+      ${prog ? `<div class="prog"><div style="width:${Math.round(prog[0] / prog[1] * 100)}%"></div></div><div class="c">${prog[0]} / ${prog[1]}</div>` : ''}
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.tc').forEach(el => el.addEventListener('click', () => {
+    const t = TROPHIES.find(x => x.id === el.dataset.id);
+    $('info-img').src = commonsUrl(t.c, 400);
+    $('info-img').style.filter = STATE.trophies[t.id] ? (t.bright ? 'brightness(1.6) contrast(1.1)' : '') : 'grayscale(1) brightness(.5)';
+    $('info-title').textContent = t.ru;
+    $('info-en').textContent = t.en;
+    $('info-text').innerHTML = (STATE.trophies[t.id] ? '✓ Выигран!<br>' : '🔒 Как получить:<br>') + `${esc(t.cond)}<br><i>${esc(t.condEn)}</i>`;
+    $('modal-info').classList.add('active');
+  }));
 }
 
-function openModal(id) { document.getElementById(id).classList.add('active'); }
-function closeModal(id) { document.getElementById(id).classList.remove('active'); pendingUpdate = null; }
-
-// ── API KEY MANAGEMENT ────────────────────────────────
-function saveApiKey() {
-  const input = document.getElementById('key-input');
-  const val = input.value.trim();
-  if (!val.startsWith('sk-ant-')) {
-    input.style.borderColor = '#9d2a2a';
-    input.placeholder = 'Key must start with sk-ant-…';
-    return;
-  }
-  apiKey = val;
-  sessionStorage.setItem('petr_quiz_api_key', val);
-  input.value = '';
-  document.getElementById('key-banner').style.display = 'none';
-  document.getElementById('key-status').style.display = 'flex';
-  buildAdminPanel(); // re-enable buttons
+// ── Home ─────────────────────────────────────────────
+function buildHome() {
+  const won = TROPHIES.filter(t => STATE.trophies[t.id]).length;
+  $('tb-count').textContent = `${won}/${TROPHIES.length}`;
+  const next = TROPHIES.find(t => !STATE.trophies[t.id]);
+  $('tb-sub').textContent = next ? `Следующая цель: ${next.ru} — ${next.cond}` : 'Все трофеи собраны! Легенда! 🐐';
+  const card = w => {
+    const count = w.gen ? '∞ examples' : `${w.questions.length} questions · 15 per round`;
+    const best = STATE.stats.best[w.id];
+    return `<div class="world-card" data-id="${w.id}" style="border-top:3px solid ${w.color}">
+      <span class="wc-emoji">${w.emoji}</span>
+      <div class="wc-name-ru">${w.ru}</div><div class="wc-name-en">${w.en}</div>
+      <div class="wc-count">${count}</div>
+      ${best !== undefined ? `<div class="wc-best">Лучший: ${best}%</div>` : ''}
+    </div>`;
+  };
+  $('grid-study').innerHTML = WORLDS.filter(w => w.group === 'study').map(card).join('');
+  $('grid-fun').innerHTML = WORLDS.filter(w => w.group === 'fun').map(card).join('');
+  document.querySelectorAll('.world-card').forEach(c => c.addEventListener('click', () => startWorld(c.dataset.id)));
 }
 
-function clearApiKey() {
-  apiKey = '';
-  sessionStorage.removeItem('petr_quiz_api_key');
-  document.getElementById('key-banner').style.display = 'flex';
-  document.getElementById('key-status').style.display = 'none';
-  buildAdminPanel();
+// ── Routing & events ─────────────────────────────────
+function showScreen(id) {
+  ['screen-home', 'screen-quiz', 'screen-results', 'screen-trophies'].forEach(s => { $(s).style.display = s === id ? 'block' : 'none'; });
+  window.scrollTo(0, 0);
 }
+function goHome() { roundToken++; buildHome(); showScreen('screen-home'); }
+function goTrophies() { buildTrophyRoom(); showScreen('screen-trophies'); }
 
-async function startUpdateFlow(worldId) {
-  const world = WORLDS.find(w => w.id === worldId);
-  pendingUpdate = null;
-
-  document.getElementById('mu-title').textContent = `Refreshing: ${world.nameEn}`;
-  document.getElementById('mu-sub').textContent = `AI will generate ${world.questions.length} new questions for this world.`;
-  document.getElementById('mu-log').textContent = '';
-  document.getElementById('mu-preview').innerHTML = '';
-  document.getElementById('mu-confirm').style.display = 'none';
-  document.getElementById('mu-cancel').textContent = 'Cancel';
-  logEl = document.getElementById('mu-log');
-  openModal('modal-update');
-
-  await runUpdateAgent(world, world.questions.length, false);
-}
-
-async function startAddQuestionsFlow(worldId) {
-  const world = WORLDS.find(w => w.id === worldId);
-  pendingUpdate = null;
-
-  document.getElementById('mu-title').textContent = `Adding questions: ${world.nameEn}`;
-  document.getElementById('mu-sub').textContent = `AI will generate 5 new questions to ADD to this world (existing questions kept).`;
-  document.getElementById('mu-log').textContent = '';
-  document.getElementById('mu-preview').innerHTML = '';
-  document.getElementById('mu-confirm').style.display = 'none';
-  document.getElementById('mu-cancel').textContent = 'Cancel';
-  logEl = document.getElementById('mu-log');
-  openModal('modal-update');
-
-  await runUpdateAgent(world, 5, true);
-}
-
-async function runUpdateAgent(world, count, addMode) {
-  if (!apiKey) {
-    log('✗ No API key set. Please add your key in the admin panel.');
-    return;
-  }
-  log(`→ Connecting to Claude AI…`);
-
-  const systemPrompt = `You are a quiz content generator for a bilingual (English + Russian) football quiz game for a 9-year-old boy named Petr who loves football.
-
-Generate exactly ${count} multiple-choice quiz questions about: ${world.nameEn} (${world.nameRu}).
-
-Rules:
-- All questions must be about football / soccer
-- Age-appropriate for a 9-year-old
-- Each question has exactly 4 answer options, exactly 1 correct
-- Bilingual: both English (en) and Russian (ru) for questions AND all 4 answers
-- Include a flagcdn.com image URL where relevant (format: https://flagcdn.com/w160/XX.png where XX is ISO country code), or a Wikipedia Special:FilePath URL for club badges (format: https://en.wikipedia.org/wiki/Special:FilePath/FILENAME.svg?width=200), or null if no image fits
-- DO NOT repeat questions that clearly duplicate these existing topic areas: ${world.questions.slice(0,5).map(q=>q.en).join('; ')}
-
-Respond with ONLY valid JSON, no markdown, no explanation:
-{
-  "questions": [
-    {
-      "en": "Question in English?",
-      "ru": "Вопрос на русском?",
-      "image": "https://flagcdn.com/w160/XX.png or null",
-      "answers": [
-        { "en": "Option A", "ru": "Вариант А", "correct": true },
-        { "en": "Option B", "ru": "Вариант Б", "correct": false },
-        { "en": "Option C", "ru": "Вариант В", "correct": false },
-        { "en": "Option D", "ru": "Вариант Г", "correct": false }
-      ]
-    }
-  ]
-}`;
-
-  try {
-    log(`→ Sending request to Claude API…`);
-    const resp = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-api-key": apiKey,
-        "anthropic-version": "2023-06-01",
-        "anthropic-dangerous-direct-browser-access": "true"
-      },
-      body: JSON.stringify({
-        model: "claude-sonnet-4-6",
-        max_tokens: 8000,
-        system: systemPrompt,
-        messages: [{ role: "user", content: `Generate the ${count} questions for world: ${world.nameEn}` }]
-      })
-    });
-
-    if (!resp.ok) {
-      if (resp.status === 401) {
-        log(`✗ Invalid API key (401). Please check your key and try again.`);
-        log(`  → Go back to admin panel and click "Change key"`);
-      } else {
-        const errText = await resp.text();
-        log(`✗ API error: ${resp.status} ${resp.statusText}`);
-        log(`  Details: ${errText.substring(0, 200)}`);
-      }
-      return;
-    }
-
-    const data = await resp.json();
-    const raw = data.content?.[0]?.text || '';
-    log(`→ Response received (${raw.length} chars)`);
-
-    // parse JSON
-    let parsed;
-    try {
-      parsed = JSON.parse(raw.trim());
-    } catch {
-      // try extracting JSON from response
-      const match = raw.match(/\{[\s\S]*\}/);
-      if (match) parsed = JSON.parse(match[0]);
-      else { log(`✗ Could not parse JSON response`); return; }
-    }
-
-    const newQs = parsed.questions;
-    if (!Array.isArray(newQs) || newQs.length === 0) { log(`✗ No questions in response`); return; }
-    log(`✓ Got ${newQs.length} questions`);
-
-    // validate each question
-    let valid = [];
-    newQs.forEach((q, i) => {
-      const hasCorrect = q.answers?.filter(a => a.correct).length === 1;
-      const hasAll4   = q.answers?.length === 4;
-      if (q.en && q.ru && hasCorrect && hasAll4) {
-        valid.push(q);
-        log(`  ✓ Q${i+1}: ${q.en.substring(0,50)}…`);
-      } else {
-        log(`  ✗ Q${i+1} invalid — skipped`);
-      }
-    });
-
-    if (valid.length === 0) { log(`✗ No valid questions generated`); return; }
-    log(`\n✓ ${valid.length} valid questions ready`);
-
-    // store pending update
-    pendingUpdate = { worldId: world.id, newQuestions: valid, addMode };
-
-    // show preview
-    const preview = document.getElementById('mu-preview');
-    preview.innerHTML = `<p style="font-size:.8rem;color:#6688aa;margin-bottom:8px;">Preview (first 3):</p>` +
-      valid.slice(0,3).map(q => `
-        <div class="modal-preview-q">
-          <div class="mpq-text">${q.en}</div>
-          <div class="mpq-ru">${q.ru}</div>
-          <div class="mpq-answers">${q.answers.map(a => (a.correct ? '✓ ' : '• ') + a.en).join(' · ')}</div>
-        </div>
-      `).join('');
-
-    document.getElementById('mu-confirm').style.display = 'inline-block';
-    document.getElementById('mu-cancel').textContent = 'Discard';
-    log(`\nReview the questions above, then click Apply.`);
-
-  } catch(err) {
-    log(`✗ Error: ${err.message}`);
-  }
-}
-
-function applyUpdate() {
-  if (!pendingUpdate) return;
-  const world = WORLDS.find(w => w.id === pendingUpdate.worldId);
-  if (!world) return;
-
-  if (pendingUpdate.addMode) {
-    world.questions = [...world.questions, ...pendingUpdate.newQuestions];
-    log(`\n✓ Added ${pendingUpdate.newQuestions.length} questions. World now has ${world.questions.length}.`);
-  } else {
-    world.questions = pendingUpdate.newQuestions;
-    log(`\n✓ Replaced all questions. World now has ${world.questions.length}.`);
-  }
-
-  pendingUpdate = null;
-  document.getElementById('mu-confirm').style.display = 'none';
-  document.getElementById('mu-cancel').textContent = 'Close';
-
-  // rebuild home grid and admin panel counts
-  buildHomeGrid();
-  buildAdminPanel();
-  log(`✓ Game updated. Play the world to see new questions!`);
-}
-
-// ── NEW WORLD FLOW ────────────────────────────────────
-function showNewWorldModal() { openModal('modal-newworld'); }
-
-async function createNewWorld() {
-  const id     = document.getElementById('nw-id').value.trim().replace(/\s+/g,'_');
-  const emoji  = document.getElementById('nw-emoji').value.trim() || '🎯';
-  const nameEn = document.getElementById('nw-name-en').value.trim();
-  const nameRu = document.getElementById('nw-name-ru').value.trim();
-  const topic  = document.getElementById('nw-topic').value.trim();
-  const count  = parseInt(document.getElementById('nw-count').value) || 15;
-  const color  = '#' + Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0');
-
-  if (!id || !nameEn || !nameRu || !topic) { alert('Please fill in all fields.'); return; }
-  if (WORLDS.find(w => w.id === id)) { alert(`World ID "${id}" already exists.`); return; }
-
-  closeModal('modal-newworld');
-
-  // create stub world and open update modal
-  const stubWorld = { id, emoji, nameEn, nameRu, color, questions: [] };
-  WORLDS.push(stubWorld);
-  buildHomeGrid();
-
-  // generate questions for it
-  document.getElementById('mu-title').textContent = `Creating: ${nameEn}`;
-  document.getElementById('mu-sub').textContent   = `Generating ${count} questions about: ${topic}`;
-  document.getElementById('mu-log').textContent   = '';
-  document.getElementById('mu-preview').innerHTML = '';
-  document.getElementById('mu-confirm').style.display = 'none';
-  document.getElementById('mu-cancel').textContent    = 'Cancel';
-  logEl = document.getElementById('mu-log');
-  openModal('modal-update');
-
-  // override world nameEn temporarily so agent knows the topic
-  stubWorld.nameEn = `${nameEn} — topic: ${topic}`;
-  stubWorld.nameRu = nameRu;
-
-  await runUpdateAgent(stubWorld, count, false);
-
-  // restore correct nameEn after
-  stubWorld.nameEn = nameEn;
-}
-
-// ── UTILITIES ─────────────────────────────────────────
-function shuffle(arr) {
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
-
-// ── STATIC EVENT LISTENERS (no inline onclick — CSP safe) ────────────────
-function initEventListeners() {
-  const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
-  const onKey = (id, key, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('keydown', e => { if (e.key === key) fn(); }); };
-
-  on('btn-show-admin',   showAdmin);
-  on('btn-quiz-back',    goHome);
-  on('next-btn',         nextQuestion);
-  on('btn-replay',       replayWorld);
+function init() {
+  const on = (id, fn) => $(id).addEventListener('click', fn);
+  on('btn-trophies', goTrophies);
+  on('btn-tr-back', goHome);
+  on('btn-quiz-back', goHome);
+  on('btn-replay', () => startWorld(world.id));
   on('btn-results-home', goHome);
-  on('btn-admin-back',   goHome);
-  on('btn-save-key',     saveApiKey);
-  on('btn-clear-key',    clearApiKey);
-  on('btn-add-world',    showNewWorldModal);
-  on('mu-cancel',        () => closeModal('modal-update'));
-  on('mu-confirm',       applyUpdate);
-  on('btn-nw-cancel',    () => closeModal('modal-newworld'));
-  on('btn-nw-confirm',   createNewWorld);
-  onKey('key-input',     'Enter', saveApiKey);
+  on('btn-results-trophies', goTrophies);
+  on('btn-unlock-ok', nextUnlock);
+  on('btn-info-ok', () => $('modal-info').classList.remove('active'));
+  on('btn-reset', () => $('modal-reset').classList.add('active'));
+  on('btn-reset-no', () => $('modal-reset').classList.remove('active'));
+  on('btn-reset-yes', () => { localStorage.removeItem(CONFIG.storageKey); STATE = loadState(); $('modal-reset').classList.remove('active'); goHome(); });
+  goHome();
 }
-
-// ── INIT ──────────────────────────────────────────────
-buildHomeGrid();
-initEventListeners();
-showScreen('screen-home');
+init();
 </script>
-
 </body>
 </html>
