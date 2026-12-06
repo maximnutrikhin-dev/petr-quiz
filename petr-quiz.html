@@ -236,19 +236,19 @@
    ══════════════════════════════════════════════════════════════ */
 
 const TROPHIES = [
-  { id:"wc",    ru:"Кубок мира",        en:"FIFA World Cup",        c:"FIFA World Cup Trophy photo by Djuradj Vujcic.jpg", cond:"15/15 в Арифметике", condEn:"Perfect round in Arithmetic" },
-  { id:"ucl",   ru:"Лига чемпионов",    en:"UEFA Champions League", c:"Trofeo UEFA Champions League.jpg", cond:"15/15 в Задачах и логике", condEn:"Perfect round in Problems & Logic" },
-  { id:"bdo",   ru:"Золотой мяч",       en:"Ballon d'Or",           c:"2016 Ballon dOr CR7Museum.jpg", cond:"15/15 в English Synonyms", condEn:"Perfect round in Synonyms" },
+  { id:"wc",    ru:"Кубок мира",        en:"FIFA World Cup",        c:"FIFA World Cup Trophy photo by Djuradj Vujcic.jpg", cond:"13 из 15 в Арифметике", condEn:"13+ out of 15 in Arithmetic" },
+  { id:"ucl",   ru:"Лига чемпионов",    en:"UEFA Champions League", c:"Trofeo UEFA Champions League.jpg", cond:"13 из 15 в Задачах и логике", condEn:"13+ out of 15 in Problems & Logic" },
+  { id:"bdo",   ru:"Золотой мяч",       en:"Ballon d'Or",           c:"2016 Ballon dOr CR7Museum.jpg", cond:"13 из 15 в English Synonyms", condEn:"13+ out of 15 in Synonyms" },
   { id:"pus",   ru:"Премия Пушкаша",    en:"FIFA Puskás Award",     c:"FIFA Puskas Award 2009 CR7 Museum.jpg", cond:"10 правильных подряд в математике", condEn:"10 maths answers in a row", bright:true },
   { id:"boot",  ru:"Золотая бутса",     en:"European Golden Shoe",  c:"2011 ESM European Golden Shoe Award CR7 Museum.jpg", cond:"100 правильных по математике всего", condEn:"100 correct maths answers in total" },
   { id:"euro",  ru:"Кубок Европы",      en:"Henri Delaunay Trophy", c:"Coupe Henri Delaunay 2017.jpg", cond:"100 правильных синонимов всего", condEn:"100 correct synonyms in total" },
-  { id:"glove", ru:"Золотая перчатка",  en:"Golden Glove",          c:"Golden Glove.png", cond:"3 раунда Synonyms подряд без ошибок", condEn:"3 perfect Synonyms rounds in a row" },
-  { id:"pl",    ru:"Премьер-лига",      en:"Premier League Trophy", c:"Premier League Trophy at Manchester's National Football Museum (Ank Kumar) 02.jpg", cond:"15/15 в Истории МЮ", condEn:"Perfect round in Man United history" },
-  { id:"fa",    ru:"Кубок Англии",      en:"FA Cup",                c:"FA Cup.jpg", cond:"15/15 в Стадионах", condEn:"Perfect round in Stadiums" },
-  { id:"cs",    ru:"Суперкубок Англии", en:"FA Community Shield",   c:"FA Community Shield.JPG", cond:"15/15 в Эмблемах", condEn:"Perfect round in Club Crests" },
-  { id:"uel",   ru:"Лига Европы",       en:"UEFA Europa League",    c:"Europa league trophy.jpg", cond:"15/15 в Футболистах", condEn:"Perfect round in Players" },
-  { id:"copa",  ru:"Кубок Америки",     en:"Copa América",          c:"Copa america trofeo.jpg", cond:"15/15 в Географии", condEn:"Perfect round in Geography" },
-  { id:"cwc",   ru:"Клубный чемпионат мира", en:"FIFA Club World Cup", c:"Club World Cup Trophy.png", cond:"Все 8 миров пройдены на 70%+", condEn:"70%+ in all 8 worlds" },
+  { id:"glove", ru:"Золотая перчатка",  en:"Golden Glove",          c:"Golden Glove.png", cond:"3 раунда Synonyms подряд на 13+", condEn:"3 Synonyms rounds in a row with 13+" },
+  { id:"pl",    ru:"Премьер-лига",      en:"Premier League Trophy", c:"Premier League Trophy at Manchester's National Football Museum (Ank Kumar) 02.jpg", cond:"13 из 15 в Истории МЮ", condEn:"13+ out of 15 in Man United history" },
+  { id:"fa",    ru:"Кубок Англии",      en:"FA Cup",                c:"FA Cup.jpg", cond:"13 из 15 в Стадионах", condEn:"13+ out of 15 in Stadiums" },
+  { id:"cs",    ru:"Суперкубок Англии", en:"FA Community Shield",   c:"FA Community Shield.JPG", cond:"13 из 15 в Эмблемах", condEn:"13+ out of 15 in Club Crests" },
+  { id:"uel",   ru:"Лига Европы",       en:"UEFA Europa League",    c:"Europa league trophy.jpg", cond:"13 из 15 в Футболистах", condEn:"13+ out of 15 in Players" },
+  { id:"copa",  ru:"Кубок Америки",     en:"Copa América",          c:"Copa america trofeo.jpg", cond:"13 из 15 в Географии", condEn:"13+ out of 15 in Geography" },
+  { id:"cwc",   ru:"Клубный чемпионат мира", en:"FIFA Club World Cup", c:"Club World Cup Trophy.png", cond:"Все миры пройдены на 70%+", condEn:"70%+ in every world" },
   { id:"usc",   ru:"Суперкубок УЕФА",   en:"UEFA Super Cup",        c:"UEFA Super Cup Trophy (6896943435).jpg", cond:"Играть 7 дней подряд", condEn:"Play 7 days in a row" },
   { id:"efl",   ru:"Кубок лиги",        en:"Carabao Cup",           c:"EFL Cup trophy displyed in Liverpool FC museum.jpg", cond:"Любой раунд на 80%+ (12 из 15)", condEn:"Any round with 12/15 or more" }
 ];
@@ -591,7 +591,98 @@ const WORLDS = [
     { q:"Which Man United captain was nicknamed 'Captain Marvel'?", r:"Какого капитана МЮ прозвали «Капитан Марвел»?", a:["Bryan Robson","Roy Keane","Steve Bruce","Gary Neville"], l:3, rev:{w:"Bryan Robson"} },
     { q:"Man United's biggest Premier League win is 9-0. They did it against Ipswich in 1995 and which club in 2021?", r:"Крупнейшая победа МЮ в АПЛ — 9:0: над «Ипсвичем» в 1995 и над кем в 2021?", a:["Southampton","Norwich City","Leeds United","Burnley"], l:3 },
     { q:"Which Old Trafford stand is named after Sir Alex Ferguson?", r:"Какая трибуна Олд Траффорд названа в честь Фергюсона?", a:["The North Stand|Северная","The South Stand|Южная","The Stretford End|Стретфорд Энд","The East Stand|Восточная"], l:3, f:"The South Stand is named after Sir Bobby Charlton." }
+  ]},
+
+  { id:"f1", group:"fun", emoji:"🏎️", ru:"Формула-1", en:"Formula 1", color:"#e10600", needImg:true, photo:true, questions:[
+    { q:"This red car is from which team?", r:"Из какой команды эта красная машина?", a:["Ferrari|Феррари","Mercedes|Мерседес","McLaren|Макларен","Red Bull|Ред Булл"], l:1, img:{w:"Ferrari F2004"}, f:"The Ferrari F2004 — Michael Schumacher won his 7th title in it." },
+    { q:"Who won the 2026 World Championship and became the youngest F1 champion ever?", r:"Кто стал чемпионом мира 2026 и самым молодым чемпионом в истории?", a:["Kimi Antonelli|Кими Антонелли","George Russell|Джордж Расселл","Lando Norris|Ландо Норрис","Max Verstappen|Макс Ферстаппен"], l:1, rev:{w:"Andrea Kimi Antonelli", name:"Kimi Antonelli"}, f:"He was 20 years old and drives for Mercedes." },
+    { q:"Which British driver won the 2025 World Championship with McLaren?", r:"Какой британец стал чемпионом мира 2025 с «Макларен»?", a:["Lando Norris|Ландо Норрис","Lewis Hamilton|Льюис Хэмилтон","George Russell|Джордж Расселл","Oliver Bearman|Оливер Берман"], l:1, rev:{w:"Lando Norris"} },
+    { q:"Which British driver has won 7 World Championships?", r:"Какой британец выиграл 7 чемпионских титулов?", a:["Lewis Hamilton|Льюис Хэмилтон","Jenson Button|Дженсон Баттон","Nigel Mansell|Найджел Мэнселл","George Russell|Джордж Расселл"], l:1, rev:{w:"Lewis Hamilton"}, f:"Only Michael Schumacher has also won 7 titles." },
+    { q:"Which Dutch driver won 4 titles in a row (2021–2024) with Red Bull?", r:"Какой голландец выиграл 4 титула подряд (2021–2024) с «Ред Булл»?", a:["Max Verstappen|Макс Ферстаппен","Nyck de Vries|Ник де Врис","Charles Leclerc|Шарль Леклер","Sergio Pérez|Серхио Перес"], l:1, rev:{w:"Max Verstappen"} },
+    { q:"Which team has Lewis Hamilton driven for since 2025?", r:"За какую команду Хэмилтон выступает с 2025 года?", a:["Ferrari|Феррари","Mercedes|Мерседес","McLaren|Макларен","Williams|Уильямс"], l:1, rev:{w:"Lewis Hamilton"} },
+    { q:"Which team does Max Verstappen drive for?", r:"За какую команду выступает Макс Ферстаппен?", a:["Red Bull|Ред Булл","Ferrari|Феррари","Mercedes|Мерседес","Aston Martin|Астон Мартин"], l:1, rev:{w:"Max Verstappen"} },
+    { q:"Which team does George Russell drive for?", r:"За какую команду выступает Джордж Расселл?", a:["Mercedes|Мерседес","McLaren|Макларен","Williams|Уильямс","Ferrari|Феррари"], l:1, rev:{w:"George Russell (racing driver)", name:"George Russell"} },
+    { q:"Which flag is waved when the race is finished?", r:"Какой флаг означает конец гонки?", a:["Chequered (black and white)|Клетчатый (чёрно-белый)","Red|Красный","Yellow|Жёлтый","Green|Зелёный"], l:1 },
+    { q:"Which flag stops the session completely?", r:"Какой флаг полностью останавливает заезд?", a:["Red|Красный","Yellow|Жёлтый","Blue|Синий","Green|Зелёный"], l:1, f:"Yellow means danger — slow down. Blue tells a slower car to let a faster one pass." },
+    { q:"How many points does the winner of a Grand Prix get?", r:"Сколько очков получает победитель Гран-при?", a:["25","10","20","30"], l:1 },
+    { q:"Which company supplies the tyres for every F1 team?", r:"Какая компания поставляет шины всем командам Ф1?", a:["Pirelli|Пирелли","Michelin|Мишлен","Bridgestone|Бриджстоун","Goodyear|Гудиер"], l:1 },
+    { q:"Where do cars stop during a race to change tyres?", r:"Где машины останавливаются во время гонки, чтобы сменить шины?", a:["The pit lane|Пит-лейн","The podium|Подиум","The grid|Стартовая решётка","The paddock|Паддок"], l:1 },
+    { q:"Which famous race goes through the streets and a tunnel of a tiny country?", r:"Какая знаменитая гонка проходит по улицам и тоннелю крошечной страны?", a:["Monaco Grand Prix|Гран-при Монако","British Grand Prix|Гран-при Великобритании","Italian Grand Prix|Гран-при Италии","Belgian Grand Prix|Гран-при Бельгии"], l:1 },
+    { q:"What is the home circuit of the British Grand Prix?", r:"Где проходит Гран-при Великобритании?", a:["Silverstone|Сильверстоун","Brands Hatch|Брэндс-Хэтч","Donington Park|Донингтон-Парк","Goodwood|Гудвуд"], l:1 },
+    { q:"What does 'pole position' mean?", r:"Что такое «поул-позиция»?", a:["Starting first on the grid|Старт с первого места","Finishing last|Последнее место на финише","The fastest pit stop|Самый быстрый пит-стоп","Leading on the last lap|Лидерство на последнем круге"], l:1 },
+    { q:"Kimi Antonelli is from which country?", r:"Из какой страны Кими Антонелли?", a:["Italy|Италия","Spain|Испания","Brazil|Бразилия","Austria|Австрия"], l:1, rev:{w:"Andrea Kimi Antonelli", name:"Kimi Antonelli"}, f:"He is Italy's first world champion since Alberto Ascari in 1953." },
+    { q:"This car won the championship with Ayrton Senna in 1988. Which team made it?", r:"На этой машине Сенна стал чемпионом в 1988. Какая это команда?", a:["McLaren|Макларен","Ferrari|Феррари","Williams|Уильямс","Lotus|Лотус"], l:2, img:{w:"McLaren MP4/4"}, f:"The McLaren MP4/4 won 15 of 16 races in 1988." },
+    { q:"This car won 21 of the 22 races in 2023. Which team made it?", r:"Эта машина выиграла 21 гонку из 22 в 2023. Чья она?", a:["Red Bull|Ред Булл","Ferrari|Феррари","Mercedes|Мерседес","Aston Martin|Астон Мартин"], l:2, img:{w:"Red Bull Racing RB19"} },
+    { q:"This car won both titles in 2009 — the team's only season! Which team?", r:"Эта машина выиграла оба титула в 2009 — в единственном сезоне команды! Какая команда?", a:["Brawn GP|Браун","Red Bull|Ред Булл","Honda|Хонда","Toyota|Тойота"], l:2, img:{w:"Brawn BGP 001"} },
+    { q:"This silver car is from which team?", r:"Из какой команды эта серебристая машина?", a:["Mercedes|Мерседес","McLaren|Макларен","Williams|Уильямс","Alpine|Альпин"], l:2, img:{w:"Mercedes-AMG F1 W11 EQ Performance"}, f:"Mercedes cars are called the 'Silver Arrows'." },
+    { q:"Nigel Mansell won the 1992 title in this car. Which team?", r:"Мэнселл стал чемпионом 1992 на этой машине. Какая команда?", a:["Williams|Уильямс","McLaren|Макларен","Ferrari|Феррари","Benetton|Бенеттон"], l:2, img:{w:"Williams FW14"} },
+    { q:"Who is the youngest driver ever to win an F1 race (aged 18, Spain 2016)?", r:"Кто самый молодой победитель гонки Ф1 (18 лет, Испания 2016)?", a:["Max Verstappen|Макс Ферстаппен","Kimi Antonelli|Кими Антонелли","Lando Norris|Ландо Норрис","Sebastian Vettel|Себастьян Феттель"], l:2, rev:{w:"Max Verstappen"} },
+    { q:"Which Brazilian legend won 3 titles with McLaren and was a master in the rain?", r:"Какой бразилец выиграл 3 титула с «Макларен» и был мастером дождя?", a:["Ayrton Senna|Айртон Сенна","Nelson Piquet|Нельсон Пике","Rubens Barrichello|Рубенс Баррикелло","Felipe Massa|Фелипе Масса"], l:2, rev:{w:"Ayrton Senna"} },
+    { q:"Which German won 7 titles, including 5 in a row with Ferrari (2000–2004)?", r:"Какой немец выиграл 7 титулов, из них 5 подряд с «Феррари»?", a:["Michael Schumacher|Михаэль Шумахер","Sebastian Vettel|Себастьян Феттель","Nico Rosberg|Нико Росберг","Ralf Schumacher|Ральф Шумахер"], l:2, rev:{w:"Michael Schumacher"} },
+    { q:"Which German won 4 titles in a row with Red Bull (2010–2013)?", r:"Какой немец выиграл 4 титула подряд с «Ред Булл» (2010–2013)?", a:["Sebastian Vettel|Себастьян Феттель","Michael Schumacher|Михаэль Шумахер","Nico Hülkenberg|Нико Хюлькенберг","Nico Rosberg|Нико Росберг"], l:2, rev:{w:"Sebastian Vettel"} },
+    { q:"Which Austrian champion came back to racing only 6 weeks after a terrible fiery crash in 1976?", r:"Какой австрийский чемпион вернулся в гонки через 6 недель после страшной аварии с пожаром в 1976?", a:["Niki Lauda|Ники Лауда","Gerhard Berger|Герхард Бергер","Jochen Rindt|Йохен Риндт","Alain Prost|Ален Прост"], l:2, rev:{w:"Niki Lauda"} },
+    { q:"Which Spanish driver won the title in 2005 and 2006 and still races in F1?", r:"Какой испанец стал чемпионом в 2005 и 2006 и до сих пор выступает в Ф1?", a:["Fernando Alonso|Фернандо Алонсо","Carlos Sainz|Карлос Сайнс","Pedro de la Rosa|Педро де ла Роса","Jaime Alguersuari|Хайме Альгерсуари"], l:2, rev:{w:"Fernando Alonso"} },
+    { q:"Which driver from Monaco races for Ferrari?", r:"Какой гонщик из Монако выступает за «Феррари»?", a:["Charles Leclerc|Шарль Леклер","Pierre Gasly|Пьер Гасли","Esteban Ocon|Эстебан Окон","Carlos Sainz|Карлос Сайнс"], l:2, rev:{w:"Charles Leclerc"} },
+    { q:"Which Australian driver is Lando Norris's teammate at McLaren?", r:"Какой австралиец — напарник Ландо Норриса в «Макларен»?", a:["Oscar Piastri|Оскар Пиастри","Daniel Ricciardo|Даниэль Риккардо","Mark Webber|Марк Уэббер","Jack Doohan|Джек Дуэн"], l:2, rev:{w:"Oscar Piastri"} },
+    { q:"Which British driver won the 2009 title with the brand-new Brawn team?", r:"Какой британец выиграл титул 2009 с новой командой «Браун»?", a:["Jenson Button|Дженсон Баттон","Lewis Hamilton|Льюис Хэмилтон","David Coulthard|Дэвид Култхард","Damon Hill|Дэймон Хилл"], l:2, rev:{w:"Jenson Button"} },
+    { q:"Which Argentine won 5 World Championships in the 1950s?", r:"Какой аргентинец выиграл 5 титулов в 1950-х?", a:["Juan Manuel Fangio|Хуан Мануэль Фанхио","Carlos Reutemann|Карлос Ройтеман","José Froilán González|Хосе Фройлан Гонсалес","Alberto Ascari|Альберто Аскари"], l:2, rev:{w:"Juan Manuel Fangio"} },
+    { q:"Who was the very first F1 World Champion, in 1950?", r:"Кто стал самым первым чемпионом мира Ф1 в 1950?", a:["Nino Farina|Нино Фарина","Juan Manuel Fangio|Хуан Мануэль Фанхио","Alberto Ascari|Альберто Аскари","Stirling Moss|Стирлинг Мосс"], l:2 },
+    { q:"How many teams are on the F1 grid in 2026?", r:"Сколько команд на старте Ф1 в 2026?", a:["11","10","12","9"], l:2, f:"Cadillac joined as the 11th team." },
+    { q:"Which American car brand joined F1 as a brand-new team in 2026?", r:"Какой американский бренд пришёл в Ф1 новой командой в 2026?", a:["Cadillac|Кадиллак","Ford|Форд","Tesla|Тесла","Chevrolet|Шевроле"], l:2 },
+    { q:"Which German car company took over the Sauber team for 2026?", r:"Какая немецкая компания купила команду «Заубер» к 2026?", a:["Audi|Ауди","BMW|БМВ","Porsche|Порше","Volkswagen|Фольксваген"], l:2 },
+    { q:"Monza, the 'Temple of Speed', is in which country?", r:"В какой стране Монца — «Храм скорости»?", a:["Italy|Италия","Spain|Испания","France|Франция","Germany|Германия"], l:2 },
+    { q:"The Spa-Francorchamps circuit is in which country?", r:"В какой стране трасса Спа-Франкоршам?", a:["Belgium|Бельгия","Netherlands|Нидерланды","France|Франция","Germany|Германия"], l:2 },
+    { q:"The Suzuka circuit, with its figure-of-eight layout, is in which country?", r:"В какой стране трасса Сузука с «восьмёркой»?", a:["Japan|Япония","China|Китай","South Korea|Южная Корея","Malaysia|Малайзия"], l:2 },
+    { q:"Which Asian city hosts a famous night race on its streets?", r:"Какой азиатский город принимает ночную гонку на улицах?", a:["Singapore|Сингапур","Tokyo|Токио","Shanghai|Шанхай","Bangkok|Бангкок"], l:2 },
+    { q:"Which British driver won the 1992 title with Williams?", r:"Какой британец стал чемпионом 1992 с «Уильямс»?", a:["Nigel Mansell|Найджел Мэнселл","Damon Hill|Дэймон Хилл","James Hunt|Джеймс Хант","Jackie Stewart|Джеки Стюарт"], l:2, rev:{w:"Nigel Mansell"} }
+  ]},
+
+  { id:"cars", group:"fun", emoji:"🚗", ru:"Машины", en:"Cars", color:"#2980b9", needImg:true, photo:true, questions:[
+    { q:"Which brand makes this car?", r:"Какой марки эта машина?", a:["Ferrari|Феррари","Lamborghini|Ламборгини","Porsche|Порше","Maserati|Мазерати"], l:1, img:{w:"Ferrari F40"}, f:"The Ferrari F40 — the last car approved by Enzo Ferrari himself." },
+    { q:"Which brand makes this car?", r:"Какой марки эта машина?", a:["Lamborghini|Ламборгини","Ferrari|Феррари","Bugatti|Бугатти","Alfa Romeo|Альфа Ромео"], l:1, img:{w:"Lamborghini Countach"}, f:"The Lamborghini Countach, famous for its doors that open upwards." },
+    { q:"Which brand makes this car?", r:"Какой марки эта машина?", a:["Porsche|Порше","Volkswagen|Фольксваген","BMW|БМВ","Audi|Ауди"], l:1, img:{w:"Porsche 911"}, f:"The Porsche 911 has been made since 1964." },
+    { q:"What is this famous small British car called?", r:"Как называется эта знаменитая маленькая британская машина?", a:["Mini|Мини","Beetle|Жук","Fiat 500|Фиат 500","Smart|Смарт"], l:1, img:{w:"Mini"} },
+    { q:"This car is nicknamed the 'Beetle'. Which brand makes it?", r:"Эту машину называют «Жук». Какой она марки?", a:["Volkswagen|Фольксваген","Fiat|Фиат","Renault|Рено","Škoda|Шкода"], l:1, img:{w:"Volkswagen Beetle"} },
+    { q:"Which brand makes this car?", r:"Какой марки эта машина?", a:["Ford|Форд","Chevrolet|Шевроле","Dodge|Додж","Tesla|Тесла"], l:1, img:{w:"Ford Mustang"}, f:"The Ford Mustang has a galloping horse on its badge." },
+    { q:"This electric car is made by which company?", r:"Какая компания делает эту электромашину?", a:["Tesla|Тесла","BMW|БМВ","Toyota|Тойота","Ford|Форд"], l:1, img:{w:"Tesla Model 3"} },
+    { q:"Which brand makes this off-road car?", r:"Какой марки этот внедорожник?", a:["Land Rover|Ленд Ровер","Jeep|Джип","Toyota|Тойота","Mercedes-Benz|Мерседес-Бенц"], l:1, img:{w:"Land Rover Defender"} },
+    { q:"Which brand makes this hypercar?", r:"Какой марки этот гиперкар?", a:["Bugatti|Бугатти","Lamborghini|Ламборгини","McLaren|Макларен","Koenigsegg|Кёнигсегг"], l:1, img:{w:"Bugatti Chiron"} },
+    { q:"This car is famous from the films of which spy?", r:"Эта машина знаменита по фильмам о каком шпионе?", a:["James Bond|Джеймс Бонд","Mr Bean|Мистер Бин","Batman|Бэтмен","Spider-Man|Человек-паук"], l:1, img:{w:"Aston Martin DB5"}, f:"The Aston Martin DB5 first appeared in Goldfinger (1964)." },
+    { q:"Lamborghini comes from which country?", r:"Из какой страны «Ламборгини»?", a:["Italy|Италия","Germany|Германия","Spain|Испания","France|Франция"], l:1, img:{w:"Lamborghini Aventador"} },
+    { q:"What animal is on Ferrari's badge?", r:"Какое животное на эмблеме «Феррари»?", a:["A horse|Лошадь","A bull|Бык","A lion|Лев","A jaguar|Ягуар"], l:1, img:{w:"Ferrari F40"}, f:"The famous 'Prancing Horse'." },
+    { q:"What animal is on Lamborghini's badge?", r:"Какое животное на эмблеме «Ламборгини»?", a:["A bull|Бык","A horse|Лошадь","A lion|Лев","A snake|Змея"], l:1, img:{w:"Lamborghini Aventador"}, f:"Many Lamborghinis are named after famous fighting bulls." },
+    { q:"What is this famous London car?", r:"Что это за знаменитая лондонская машина?", a:["A black cab (taxi)|Чёрное такси","A police car|Полицейская машина","A bus|Автобус","An ambulance|Скорая помощь"], l:1, img:{w:"LEVC TX"} },
+    { q:"Who is the boss (CEO) of Tesla?", r:"Кто глава компании «Тесла»?", a:["Elon Musk|Илон Маск","Bill Gates|Билл Гейтс","Jeff Bezos|Джефф Безос","Tim Cook|Тим Кук"], l:1, img:{w:"Tesla Model S"} },
+    { q:"Which country does this Fiat come from?", r:"Из какой страны этот «Фиат»?", a:["Italy|Италия","France|Франция","Spain|Испания","Germany|Германия"], l:1, img:{w:"Fiat 500"} },
+    { q:"Toyota is from which country?", r:"Из какой страны «Тойота»?", a:["Japan|Япония","South Korea|Южная Корея","China|Китай","USA|США"], l:1, img:{w:"Toyota Corolla"}, f:"The Toyota Corolla is the best-selling car of all time." },
+    { q:"Which brand makes this car?", r:"Какой марки эта машина?", a:["Mercedes-Benz|Мерседес-Бенц","Land Rover|Ленд Ровер","Jeep|Джип","Volvo|Вольво"], l:2, img:{w:"Mercedes-Benz G-Class"}, f:"The G-Class (G-Wagen) has been made since 1979." },
+    { q:"BMW is from which country?", r:"Из какой страны BMW?", a:["Germany|Германия","Austria|Австрия","Sweden|Швеция","Japan|Япония"], l:2, img:{w:"BMW M3"} },
+    { q:"BMW is based in which German city?", r:"В каком немецком городе находится BMW?", a:["Munich|Мюнхен","Stuttgart|Штутгарт","Wolfsburg|Вольфсбург","Ingolstadt|Ингольштадт"], l:2, img:{w:"BMW M3"} },
+    { q:"Porsche is based in which German city?", r:"В каком немецком городе находится «Порше»?", a:["Stuttgart|Штутгарт","Munich|Мюнхен","Wolfsburg|Вольфсбург","Ingolstadt|Ингольштадт"], l:2, img:{w:"Porsche 911"}, f:"Stuttgart is also home to Mercedes-Benz. Wolfsburg = Volkswagen, Ingolstadt = Audi, Munich = BMW." },
+    { q:"This sports car's brand comes from which country?", r:"Из какой страны марка этого спорткара?", a:["Japan|Япония","USA|США","Germany|Германия","Italy|Италия"], l:2, img:{w:"Nissan GT-R"}, f:"The Nissan GT-R is nicknamed 'Godzilla'." },
+    { q:"This was the first mass-produced hybrid car. Which brand makes it?", r:"Это первый массовый гибридный автомобиль. Какой он марки?", a:["Toyota|Тойота","Honda|Хонда","Nissan|Ниссан","Tesla|Тесла"], l:2, img:{w:"Toyota Prius"} },
+    { q:"This Chevrolet Corvette's brand comes from which country?", r:"Из какой страны марка этого «Шевроле Корвет»?", a:["USA|США","Canada|Канада","Mexico|Мексика","Australia|Австралия"], l:2, img:{w:"Chevrolet Corvette"} },
+    { q:"In this famous supercar, the driver sits in the middle! Which brand made it?", r:"В этом суперкаре водитель сидит посередине! Какой он марки?", a:["McLaren|Макларен","Ferrari|Феррари","Lotus|Лотус","Aston Martin|Астон Мартин"], l:2, img:{w:"McLaren F1"} },
+    { q:"This was the first production car with over 1,000 horsepower. Which brand?", r:"Это первая серийная машина мощнее 1000 л.с. Какая марка?", a:["Bugatti|Бугатти","Koenigsegg|Кёнигсегг","Ferrari|Феррари","McLaren|Макларен"], l:2, img:{w:"Bugatti Veyron"} },
+    { q:"Which luxury brand makes this car?", r:"Какой люксовый бренд делает эту машину?", a:["Rolls-Royce|Роллс-Ройс","Bentley|Бентли","Mercedes-Benz|Мерседес-Бенц","Jaguar|Ягуар"], l:2, img:{w:"Rolls-Royce Phantom"} },
+    { q:"Which British brand made this classic sports car?", r:"Какой британский бренд сделал этот классический спорткар?", a:["Jaguar|Ягуар","Aston Martin|Астон Мартин","MG|МГ","Triumph|Триумф"], l:2, img:{w:"Jaguar E-Type"}, f:"The Jaguar E-Type is often called one of the most beautiful cars ever made." },
+    { q:"This Citroën 2CV comes from which country?", r:"Из какой страны «Ситроен 2CV»?", a:["France|Франция","Italy|Италия","Belgium|Бельгия","Spain|Испания"], l:2, img:{w:"Citroën 2CV"} },
+    { q:"Volvo comes from which country?", r:"Из какой страны «Вольво»?", a:["Sweden|Швеция","Norway|Норвегия","Germany|Германия","Finland|Финляндия"], l:2, img:{w:"Volvo XC90"} },
+    { q:"Koenigsegg hypercars come from which country?", r:"Из какой страны гиперкары «Кёнигсегг»?", a:["Sweden|Швеция","Germany|Германия","Italy|Италия","Denmark|Дания"], l:2, img:{w:"Koenigsegg Jesko"} },
+    { q:"Which film made this car famous as a time machine?", r:"Какой фильм прославил эту машину как машину времени?", a:["Back to the Future|Назад в будущее","Cars|Тачки","Fast & Furious|Форсаж","Transformers|Трансформеры"], l:2, img:{w:"DeLorean DMC-12"} },
+    { q:"Which Japanese brand makes this car? Ayrton Senna helped test it.", r:"Какая японская марка делает эту машину? Её помогал тестировать Сенна.", a:["Honda|Хонда","Toyota|Тойота","Mazda|Мазда","Nissan|Ниссан"], l:2, img:{w:"Honda NSX"} },
+    { q:"Which brand makes this car? Its badge has four rings.", r:"Какой марки эта машина? На эмблеме четыре кольца.", a:["Audi|Ауди","BMW|БМВ","Volkswagen|Фольксваген","Mercedes-Benz|Мерседес-Бенц"], l:2, img:{w:"Audi R8"}, f:"The four rings stand for four car companies that joined together." },
+    { q:"This is the best-selling two-seat sports car in history. Which brand?", r:"Это самый продаваемый двухместный спорткар в истории. Какая марка?", a:["Mazda|Мазда","Porsche|Порше","Toyota|Тойота","BMW|БМВ"], l:2, img:{w:"Mazda MX-5"} },
+    { q:"This car beat Ferrari at the Le Mans 24 Hours in 1966. Which brand made it?", r:"Эта машина обыграла «Феррари» в «24 часах Ле-Мана» в 1966. Какая марка?", a:["Ford|Форд","Porsche|Порше","Jaguar|Ягуар","Chevrolet|Шевроле"], l:2, img:{w:"Ford GT40"} },
+    { q:"Which brand makes this off-road car?", r:"Какой марки этот внедорожник?", a:["Jeep|Джип","Land Rover|Ленд Ровер","Toyota|Тойота","Ford|Форд"], l:2, img:{w:"Jeep Wrangler"} },
+    { q:"This Hyundai comes from which country?", r:"Из какой страны «Хёндэ»?", a:["South Korea|Южная Корея","Japan|Япония","China|Китай","Taiwan|Тайвань"], l:2, img:{w:"Hyundai Ioniq 5"} },
+    { q:"Škoda comes from which country?", r:"Из какой страны «Шкода»?", a:["Czech Republic|Чехия","Poland|Польша","Slovakia|Словакия","Hungary|Венгрия"], l:2, img:{w:"Škoda Octavia"} },
+    { q:"What animal is on Peugeot's badge?", r:"Какое животное на эмблеме «Пежо»?", a:["A lion|Лев","A horse|Лошадь","An eagle|Орёл","A bull|Бык"], l:2, img:{w:"Peugeot 208"} },
+    { q:"Which British brand makes this light sports car?", r:"Какой британский бренд делает этот лёгкий спорткар?", a:["Lotus|Лотус","McLaren|Макларен","Mini|Мини","Bentley|Бентли"], l:2, img:{w:"Lotus Elise"} },
+    { q:"Which luxury British brand makes this car?", r:"Какой британский люксовый бренд делает эту машину?", a:["Bentley|Бентли","Rolls-Royce|Роллс-Ройс","Aston Martin|Астон Мартин","Jaguar|Ягуар"], l:2, img:{w:"Bentley Continental GT"} },
+    { q:"Karl Benz built this — the first real car. In which year?", r:"Карл Бенц построил первый настоящий автомобиль. В каком году?", a:["1886","1786","1926","1906"], l:2, img:{w:"Benz Patent-Motorwagen"} }
   ]}
+
 ];
 
 /* ══════════════════════════════════════════════════════════════
@@ -600,6 +691,7 @@ const WORLDS = [
 const CONFIG = {
   roundSize: 15,
   levelMix: { 1:5, 2:6, 3:4 },     // questions per level in a round (easy → hard)
+  trophyMin: 13,                    // correct answers out of 15 needed for a world trophy
   inputPoints: 2,                   // points for a typed (Beacon) answer
   storageKey: "petr_quiz_v2",
   imgCacheKey: "petr_quiz_imgcache_v2",
@@ -941,7 +1033,7 @@ function finishRound() {
   const total = round.length, pct = Math.round(correctCount / total * 100);
   const s = STATE.stats;
   s.best[world.id] = Math.max(s.best[world.id] || 0, pct);
-  if (world.syn) s.synPerfectStreak = (correctCount === total) ? s.synPerfectStreak + 1 : 0;
+  if (world.syn) s.synPerfectStreak = (correctCount >= CONFIG.trophyMin) ? s.synPerfectStreak + 1 : 0;
   const t = todayStr();
   if (!s.days.includes(t)) { s.days.push(t); s.days = s.days.slice(-30); }
   STATE.lastRound = { world: world.id, correct: correctCount, total: total };
@@ -962,7 +1054,7 @@ function finishRound() {
 }
 
 // ── Trophies ─────────────────────────────────────────
-function perfectIn(wid) { const lr = STATE.lastRound; return lr && lr.world === wid && lr.correct === lr.total && lr.total >= CONFIG.roundSize; }
+function perfectIn(wid) { const lr = STATE.lastRound; return lr && lr.world === wid && lr.total >= CONFIG.roundSize && lr.correct >= CONFIG.trophyMin; }
 function consecutiveDays() {
   const set = new Set(STATE.stats.days); let n = 0; const d = new Date();
   while (set.has(todayStr(d))) { n++; d.setDate(d.getDate() - 1); }
