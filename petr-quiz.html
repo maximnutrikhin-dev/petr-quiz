@@ -728,7 +728,7 @@ function splitAns(s) { const p = String(s).split('|'); return { en: p[0], ru: p[
 function todayStr(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
 function fmt(n) { return Number(n).toLocaleString('en-GB', { maximumFractionDigits: 3 }); }
 function commonsUrl(file, w) {
-  return 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(file.replace(/ /g,'_')).replace(/%28/g,'(').replace(/%29/g,')') + '?width=' + (w || 400);
+  return 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(file.replace(/ /g,'_')).replace(/%28/g,'(').replace(/%29/g,')') + '?width=' + (w || 330);
 }
 
 // ── Images ───────────────────────────────────────────
@@ -741,21 +741,31 @@ function testImage(url) {
     im.src = url;
   });
 }
+// Two independent ways to get an article's main photo from Wikipedia
+async function fetchJson(url) {
+  const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), CONFIG.imgTimeoutMs);
+  try { const r = await fetch(url, { signal: ctrl.signal }); if (!r.ok) return null; return await r.json(); }
+  catch(e) { return null; } finally { clearTimeout(t); }
+}
+async function wikiImageAction(title) {
+  const j = await fetchJson('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=330&pilicense=any&titles=' + encodeURIComponent(title));
+  const pg = j && j.query && j.query.pages && j.query.pages[0];
+  return (pg && pg.thumbnail && pg.thumbnail.source) || null;
+}
+async function wikiImageRest(title) {
+  const j = await fetchJson('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_')));
+  return (j && j.thumbnail && j.thumbnail.source) || null;
+}
 async function resolveImg(spec) {
   if (!spec) return null;
   if (spec.flag) return 'https://flagcdn.com/w320/' + spec.flag + '.png';
-  if (spec.c) return commonsUrl(spec.c, 400);
+  if (spec.c) return commonsUrl(spec.c, 330);
   if (spec.w) {
     const key = 'w:' + spec.w;
     if (IMG_CACHE[key]) return IMG_CACHE[key];
-    try {
-      const r = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(spec.w.replace(/ /g,'_')));
-      if (!r.ok) return null;
-      const j = await r.json();
-      const url = j.thumbnail && j.thumbnail.source;
-      if (url) { IMG_CACHE[key] = url; saveImgCache(); }
-      return url || null;
-    } catch(e) { return null; }
+    const url = await wikiImageAction(spec.w) || await wikiImageRest(spec.w);
+    if (url) { IMG_CACHE[key] = url; saveImgCache(); }
+    return url || null;
   }
   return null;
 }
@@ -886,7 +896,9 @@ async function startWorld(id) {
   if (token !== roundToken) return;
   round = picked.map(q => normaliseQ(world, q));
   if (round.length < 5) {
-    $('quiz-body').innerHTML = `<div class="loading">😕 Картинки не загрузились — проверь интернет и попробуй ещё раз.<br><i>Images could not load — check the internet and try again.</i></div>`;
+    $('quiz-body').innerHTML = `<div class="loading">😕 Картинки не загрузились — проверь интернет и попробуй ещё раз.<br><i>Images could not load — check the internet and try again.</i><br><br><button class="check-btn" id="btn-retry">🔄 Ещё раз · Try again</button></div>`;
+    $('btn-retry').addEventListener('click', () => startWorld(world.id));
+    console.warn('[quiz] images failed for world', world.id);
     return;
   }
   qIndex = 0; correctCount = 0; points = 0;
@@ -1119,7 +1131,7 @@ function buildTrophyRoom() {
     const on = !!STATE.trophies[t.id];
     const prog = !on && TROPHY_PROGRESS[t.id] ? TROPHY_PROGRESS[t.id]() : null;
     return `<div class="tc ${on ? 'on' : 'off'}" data-id="${t.id}">
-      <div class="ph"><img src="${esc(commonsUrl(t.c, 320))}" alt="" ${on && t.bright ? 'style="filter:brightness(1.6) contrast(1.1)"' : ''}></div>
+      <div class="ph"><img src="${esc(commonsUrl(t.c, 330))}" alt="" ${on && t.bright ? 'style="filter:brightness(1.6) contrast(1.1)"' : ''}></div>
       <div class="n">${esc(t.ru)}</div><div class="e">${esc(t.en)}</div>
       <div class="c">${on ? '✓ Выигран · ' + new Date(STATE.trophies[t.id]).toLocaleDateString('ru-RU') : esc(t.cond)}</div>
       ${prog ? `<div class="prog"><div style="width:${Math.round(prog[0] / prog[1] * 100)}%"></div></div><div class="c">${prog[0]} / ${prog[1]}</div>` : ''}
@@ -1127,7 +1139,7 @@ function buildTrophyRoom() {
   }).join('');
   document.querySelectorAll('.tc').forEach(el => el.addEventListener('click', () => {
     const t = TROPHIES.find(x => x.id === el.dataset.id);
-    $('info-img').src = commonsUrl(t.c, 400);
+    $('info-img').src = commonsUrl(t.c, 330);
     $('info-img').style.filter = STATE.trophies[t.id] ? (t.bright ? 'brightness(1.6) contrast(1.1)' : '') : 'grayscale(1) brightness(.5)';
     $('info-title').textContent = t.ru;
     $('info-en').textContent = t.en;
